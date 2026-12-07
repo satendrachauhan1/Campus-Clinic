@@ -1,0 +1,716 @@
+/* Loaded after every page stylesheet so theme changes apply consistently in all portals. */
+:root[data-theme="dark"] .public-site-navigation a::before { background: linear-gradient(115deg,#1b3e50,#1d3445) !important; }
+:root[data-theme="dark"] .hero-badge,
+:root[data-theme="dark"] .about-eyebrow,
+:root[data-theme="dark"] .contact-redesign-eyebrow,
+:root[data-theme="dark"] .pharmacy-page-eyebrow,
+:root[data-theme="dark"] .doctors-eyebrow { border-color: #33485a !important; background: rgba(27,42,58,.92) !important; color: #8bd9ed !important; }
+:root[data-theme="dark"] .dashboard-wrapper,
+:root[data-theme="dark"] .dashboard-wrapper .main-area,
+:root[data-theme="dark"] .dashboard-wrapper .page-content { background: #101a27 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .sidebar,
+:root[data-theme="dark"] .dashboard-wrapper .topbar,
+:root[data-theme="dark"] .dashboard-wrapper .card,
+:root[data-theme="dark"] .dashboard-wrapper .notification-popover { border-color: #2b3c4d !important; background-color: #182534 !important; color: #e8eef5 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content h1,
+:root[data-theme="dark"] .dashboard-wrapper .page-content h2,
+:root[data-theme="dark"] .dashboard-wrapper .page-content h3,
+:root[data-theme="dark"] .dashboard-wrapper .page-content h4,
+:root[data-theme="dark"] .dashboard-wrapper .page-content strong { color: #e8eef5 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content p,
+:root[data-theme="dark"] .dashboard-wrapper .page-content label,
+:root[data-theme="dark"] .dashboard-wrapper .page-content small,
+:root[data-theme="dark"] .dashboard-wrapper .page-content li,
+:root[data-theme="dark"] .dashboard-wrapper .page-content dt,
+:root[data-theme="dark"] .dashboard-wrapper .page-content dd,
+:root[data-theme="dark"] .dashboard-wrapper .topbar-context { color: #aab9c9 !important; }
+:root[data-theme="dark"] .dashboard-wrapper input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="dark"] .dashboard-wrapper select,
+:root[data-theme="dark"] .dashboard-wrapper textarea { border-color: #394c5e !important; background: #111d2a !important; color: #e8eef5 !important; }
+:root[data-theme="dark"] .dashboard-wrapper table tr,
+:root[data-theme="dark"] .dashboard-wrapper table tbody,
+:root[data-theme="dark"] .dashboard-wrapper table thead { background-color: #182534 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .nav-item::before { background: linear-gradient(100deg,#1b3e50,#1d3445) !important; }
+:root[data-theme="dark"] .dashboard-wrapper .nav-item.active { color: #8bd9ed !important; }
+:root[data-theme="dark"] .dashboard-wrapper .topbar-avatar {
+  border-color:#3a5968 !important;
+  background:#193a45 !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-section-eyebrow {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .notification-trigger { border-color: #34495b !important; background: #1b2a3a !important; color: #dce7f0 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .role-pill { background: #21394a !important; color: #8bd9ed !important; }
+:root[data-theme="dark"] .dashboard-wrapper .sidebar-footer .btn { border-color: #493d48 !important; background: #2a2028 !important; color: #ff9b9b !important; }
+:root[data-theme="dark"] .home-wrapper li,
+:root[data-theme="dark"] .home-wrapper .project-detail-card p,
+:root[data-theme="dark"] .home-wrapper .home-first-visit li,
+:root[data-theme="dark"] .home-wrapper .health-topic-card p,
+:root[data-theme="dark"] .home-wrapper .home-doctor-filters label,
+:root[data-theme="dark"] .home-wrapper .home-announcement-card p { color: #b1c0ce !important; }
+:root[data-theme="dark"] .home-wrapper .home-first-visit,
+:root[data-theme="dark"] .home-wrapper .project-detail-card,
+:root[data-theme="dark"] .home-wrapper .health-topic-card { border-color: #2b3c4d !important; background: #182534 !important; }
+:root[data-theme="dark"] .home-wrapper .module-card-link,
+:root[data-theme="dark"] .home-wrapper .directory-book-link { color: #8bd9ed !important; }
+:root[data-theme="dark"] .pharmacy-page-search,
+:root[data-theme="dark"] .pharmacy-page-filters button,
+:root[data-theme="dark"] .pharmacy-live-catalog-heading,
+:root[data-theme="dark"] .pharmacy-who-frame-wrap { border-color: #2b3c4d !important; background: #182534 !important; color: #e8eef5 !important; }
+:root[data-theme="dark"] .pharmacy-medicine-info h2,
+:root[data-theme="dark"] .pharmacy-medicine-detail strong,
+:root[data-theme="dark"] .contact-info-clinic-title h3,
+:root[data-theme="dark"] .contact-message-heading h2 { color: #e8eef5 !important; }
+:root[data-theme="dark"] .contact-info-item p,
+:root[data-theme="dark"] .contact-info-value,
+:root[data-theme="dark"] .contact-message-heading p { color: #b1c0ce !important; }
+
+/* Complete dark-surface coverage for forms and page-specific module panels. */
+:root[data-theme="dark"] .dashboard-wrapper .booking-page-header {
+  border-color:#30495a !important;
+  background:radial-gradient(ellipse at 94% 8%,rgba(83,182,215,.17),transparent 36%),linear-gradient(115deg,#192d3b,#1b2b3b 58%,#1d2b42) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .booking-page-header h1 { color:#edf4f8 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-page-header p { color:#b2c3cf !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-secure-note,
+:root[data-theme="dark"] .dashboard-wrapper .booking-empty-state,
+:root[data-theme="dark"] .dashboard-wrapper .booking-resource-options,
+:root[data-theme="dark"] .dashboard-wrapper .booking-doctor-card,
+:root[data-theme="dark"] .dashboard-wrapper .booking-slot:not(.selected) {
+  border-color:#354b5c !important; background:#182837 !important; color:#d2dfe7 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .booking-step-heading h2,
+:root[data-theme="dark"] .dashboard-wrapper .booking-doctor-name,
+:root[data-theme="dark"] .dashboard-wrapper .booking-availability-heading { color:#e3edf3 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-doctor-card.selected,
+:root[data-theme="dark"] .dashboard-wrapper .booking-progress li.active span { border-color:#299c9b !important; background:#193d47 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-slot:disabled { border-color:#344454 !important; background:#202d39 !important; color:#71818e !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-progress li span { border-color:#3a4e5e; background:#172635; color:#b9c8d2; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-step-card,
+:root[data-theme="dark"] .dashboard-wrapper .booking-step-clinician { color:#e4edf3; }
+:root[data-theme="dark"] .dashboard-wrapper :is(.booking-availability,.booking-submit-row) { border-color:#334657 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .booking-form-disclosure > .form-disclosure-content { border-color:#34495a !important; background:#142230 !important; }
+
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-role-card,.about-principles-card,.contact-clinic-card,.contact-info-card,.contact-help-card,.pharmacy-product-card,.pharmacy-medicine-card,.pharmacy-live-catalog-heading,.pharmacy-reference-note,.pharmacy-image-note,.pharmacy-page-attribution,.doctors-directory-card,.directory-doctor-card,.module-page .card) {
+  border-color:#304456 !important; background:#182534 !important; color:#e4edf3 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-purpose,.about-principles,.contact-directory,.doctors-directory,.module-features) { color:#e4edf3; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-role-card h3,.about-principles-card h2,.about-principles-card h3,.contact-clinic-card h3,.contact-help-card h3,.pharmacy-product-copy h3,.pharmacy-product-copy h2,.pharmacy-live-catalog-heading h2,.module-page h1,.module-page h2,.module-page h3) { color:#e4edf3 !important; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-role-card p,.about-principles-card p,.contact-clinic-card p,.contact-help-card p,.pharmacy-product-copy p,.pharmacy-live-catalog-heading p,.health-topic-content p,.module-page p,.module-page li) { color:#b0c0cc !important; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-hero,.module-hero,.contact-hero,.doctors-hero,.pharmacy-page-hero) { color:#e4edf3; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.contact-sticker,.pharmacy-page-search,.pharmacy-search,.pharmacy-page-filters button,.pharmacy-empty,.pharmacy-cardiology-note,.pharmacy-safety-note,.pharmacy-reference-note,.pharmacy-image-note) {
+  border-color:#34495a !important; background:#1b2b3a !important; color:#d3dfe7 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { border-color:#3a4e60 !important; background:#111d2a !important; color:#e5edf4 !important; color-scheme:dark; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.section-heading h2,.contact-section-heading h2,.contact-redesign-section-heading h2) { color:#e5edf4 !important; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.section-heading p,.contact-section-heading p,.contact-redesign-section-heading p) { color:#aebecb !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-search,
+:root[data-theme="dark"] .clinic-homepage .pharmacy-category:not(.active),
+:root[data-theme="dark"] .clinic-homepage .pharmacy-product-card,
+:root[data-theme="dark"] .clinic-homepage .pharmacy-safety-note { border-color:#33495b !important; background:#1b2a3a !important; color:#d8e2e9 !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-title-block h2,
+:root[data-theme="dark"] .clinic-homepage .pharmacy-product-copy h3 { color:#e7eef4 !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-title-block p,
+:root[data-theme="dark"] .clinic-homepage .pharmacy-product-copy > p:not(.pharmacy-product-brand) { color:#adbdc8 !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-product-image { background:#172635 !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-product-links { border-color:#34495a !important; }
+:root[data-theme="dark"] .clinic-homepage .pharmacy-safety-note strong { color:#e0eaf0 !important; }
+:root[data-theme="dark"] .contact-info-clinic-title h3,
+:root[data-theme="dark"] .contact-message-heading h2,
+:root[data-theme="dark"] .pharmacy-medicine-info h2,
+:root[data-theme="dark"] .pharmacy-medicine-detail strong { color:#e8eef5 !important; }
+:root[data-theme="dark"] .contact-info-item p,
+:root[data-theme="dark"] .contact-info-value,
+:root[data-theme="dark"] .contact-message-heading p { color:#b1c0ce !important; }
+:root[data-theme="dark"] .auth-privacy-note { color:#a7bac6 !important; }
+:root[data-theme="dark"] .auth-feedback.is-success { border-color:#285d49 !important; background:#183b31 !important; color:#9ce2bd !important; }
+:root[data-theme="dark"] .auth-feedback.is-pending { border-color:#645333 !important; background:#382f1d !important; color:#f0cd82 !important; }
+:root[data-theme="dark"] .auth-feedback.is-error { border-color:#643e46 !important; background:#3b252b !important; color:#ffb4b4 !important; }
+
+/* Preserve readable status colors where dashboard-wide text rules also match. */
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-alert {
+  border-color:#755829 !important;
+  background:#332b1f !important;
+  color:#f5d28a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-alert.error {
+  border-color:#704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-error-inline,
+:root[data-theme="dark"] .dashboard-wrapper .page-content .dashboard-inline-error { color:#ffb4b4 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-success-inline,
+:root[data-theme="dark"] .dashboard-wrapper .page-content .dashboard-success { color:#9ce2bd !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-step-number {
+  background:#174d5b !important;
+  color:#c6f4f4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-slot.selected {
+  border-color:#64d6e4 !important;
+  background:#35a7b9 !important;
+  color:#102a35 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-slot:disabled { color:#b8c5d0 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .booking-resource-options legend { color:#e4edf3 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .account-settings-message {
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .account-settings-error {
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .student-announcement-banner {
+  border-color:#31536a !important;
+  background:#182f40 !important;
+  color:#c8e8f6 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .student-announcement-banner p { color:#c0cfda !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-dashboard-alert-item {
+  border-color:#33485a !important;
+  background:#1b2a3a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-dashboard-alert-item strong { color:#e8eef5 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-dashboard-alert-item p { color:#b9c8d4 !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-feedback {
+  border-color:#33485a !important;
+  background:linear-gradient(120deg,#1b2a3a,#1b3040) !important;
+  box-shadow:inset 3px 0 #53b6d7 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-feedback p { color:#c0cfda !important; }
+:root[data-theme="dark"] .dashboard-wrapper .page-content .doctor-feedback-heading strong { color:#8bd9ed !important; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .home-availability-status {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .home-availability-status.has-error {
+  border-color:#755829 !important;
+  background:#332b1f !important;
+  color:#f5d28a !important;
+}
+:root[data-theme="dark"] .clinic-homepage .home-availability-status {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .clinic-homepage .home-availability-status.has-error {
+  border-color:#755829 !important;
+  background:#332b1f !important;
+  color:#f5d28a !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-care-section .doctor-list-status {
+  border-color:#304456 !important;
+  background:#182534 !important;
+  color:#b9c8d4 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctor-list-status {
+  border-color:#304456 !important;
+  background:#182534 !important;
+  color:#b9c8d4 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctor-list-status p { color:#b9c8d4 !important; }
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .pharmacy-load-notice,
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .contact-form-feedback {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .contact-form-feedback.error {
+  border-color:#704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .contact-form-feedback.warning {
+  border-color:#755829 !important;
+  background:#332b1f !important;
+  color:#f5d28a !important;
+}
+
+/* Keep the student appointment history readable against its custom hero and detail surfaces. */
+:root[data-theme="dark"] .dashboard-wrapper .page-content .history-page-header {
+  border-color:#33485a !important;
+  background:
+    radial-gradient(ellipse at 91% 0%,rgba(43,137,123,.2),transparent 32%),
+    radial-gradient(ellipse at 4% 100%,rgba(52,96,129,.2),transparent 42%),
+    linear-gradient(120deg,#1b2a3a 0%,#172635 58%,#1a2b3a 100%) !important;
+  box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-hero-copy h1,
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-overview-stats strong {
+  color:#edf4f8 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-hero-copy p,
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-private-label {
+  color:#b6c5d0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-eyebrow,
+:root[data-theme="dark"] .dashboard-wrapper .history-page-header .history-private-label svg {
+  color:#7de0cc !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-overview-stats {
+  border-top-color:#34495a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-overview-stats > div {
+  border-color:#34495a !important;
+  background:#213344 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-overview-stats small {
+  color:#b4c3ce !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-stat-icon {
+  background:#20394a !important;
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-stat-icon.upcoming {
+  background:#1b403e !important;
+  color:#7de0cc !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-stat-icon.completed {
+  background:#294236 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-export-button {
+  border-color:#3b5969 !important;
+  background:linear-gradient(120deg,#20394a,#1b3544) !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-export-button:not(:disabled):hover {
+  border-color:#4d7b88 !important;
+  background:linear-gradient(120deg,#274858,#203f4b) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-waitlist-count {
+  border-color:#365c5b !important;
+  background:#1e3b3b !important;
+  color:#8ee0cf !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-waitlist-item {
+  border-top-color:#34495a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-waitlist-item strong,
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-doctor {
+  color:#e7eef4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-waitlist-item span,
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-meta {
+  color:#bdcad4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-waitlist-item small,
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-doctor span {
+  color:#7de0cc !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-meta strong {
+  color:#e0e9ef !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-actions .doctor-cancel-button,
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-actions .btn[style*="color"] {
+  color:#ffaaaa !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .appointment-history-item [style*="background"] {
+  border-color:#34495a !important;
+  background:#1d3040 !important;
+  color:#d5e1e9 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-main .visit-feedback {
+  border-color:#34495a !important;
+  background:#1b2a3a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .history-appointment-main .visit-feedback-submitted {
+  color:#9ce2bd !important;
+}
+
+/* Doctor appointment headers, filters, cards and expandable details use light-mode gradients by default. */
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-page-header {
+  border-color:#33485a !important;
+  background:
+    radial-gradient(ellipse at 94% 8%,rgba(60,139,174,.18),transparent 35%),
+    linear-gradient(115deg,#1b2a3a 0%,#172635 54%,#1a2b3a 100%) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-page-header h1 {
+  color:#edf4f8 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-page-header p {
+  color:#b6c5d0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-page-eyebrow {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-page-count {
+  border-color:#3b5668 !important;
+  background:#21364a !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-filters {
+  border-color:#34495a !important;
+  background:linear-gradient(145deg,#182534,#172635) !important;
+  box-shadow:0 7px 22px rgba(0,0,0,.2) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-card {
+  border-color:#34495a !important;
+  background:linear-gradient(145deg,#1b2a3a,#172635 100%) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-heading h2 {
+  color:#e8eef5 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-heading p,
+:root[data-theme="dark"] .dashboard-wrapper .appointment-details-toggle-row > span {
+  color:#b6c5d0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-topline,
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-actions {
+  border-color:#34495a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-details > div {
+  border-color:#34495a !important;
+  background:linear-gradient(145deg,#223648,#1d3040) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-details span {
+  color:#b3c2ce !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-details strong {
+  color:#e5edf3 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .appointment-details-toggle:not(.expanded) {
+  border-color:#365c61 !important;
+  background:linear-gradient(120deg,#1d3b43,#1b3440) !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .appointment-details-toggle:not(.expanded):hover {
+  border-color:#4c8083 !important;
+  background:linear-gradient(120deg,#264b51,#203d49) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .appointment-details-toggle.expanded {
+  border-color:#247d7a !important;
+  background:linear-gradient(120deg,#176b68,#155b65) !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-card::after {
+  background:linear-gradient(115deg,transparent 25%,rgba(113,200,219,.14) 48%,transparent 70%) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-appointment-empty {
+  border-color:#3b5365 !important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(44,103,127,.2),transparent 70%),#182534 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-complete-button {
+  border-color:#267a7b !important;
+  background:#176b6d !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .doctor-cancel-button {
+  color:#ffaaaa !important;
+}
+
+/* Keep public navigation and homepage actions legible on dark surfaces, including the mobile menu. */
+:root[data-theme="dark"] .public-site-menu-toggle {
+  border-color:#3a4d60 !important;
+  background:#1b2a3a !important;
+  color:#dce7f0 !important;
+}
+:root[data-theme="dark"] .public-site-menu-toggle:hover,
+:root[data-theme="dark"] .public-site-menu-toggle[aria-expanded="true"] {
+  border-color:#42627a !important;
+  background:#263d52 !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .btn-primary {
+  border-color:#267e9b !important;
+  background:linear-gradient(135deg,#176785,#15586f) !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background:linear-gradient(135deg,#1b758f,#17677c) !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-primary-cta {
+  background:linear-gradient(110deg,#08756e,#075f68) !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-text-link,
+:root[data-theme="dark"] .clinic-homepage .clinic-steps-grid a,
+:root[data-theme="dark"] .clinic-homepage .clinic-steps-grid button,
+:root[data-theme="dark"] .clinic-homepage .home-medicine-info-button {
+  color:#79ded2 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-date {
+  border-color:#3b5365 !important;
+  background:#1b2a3a !important;
+  color:#b8c8d3 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-card-heading a,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-status {
+  color:#79ded2 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-focus > a,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-focus > button {
+  border-color:#365c61 !important;
+  background:#1d3b43 !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-device-switch {
+  border-color:#34495a !important;
+  background:#182534 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-device-switch button {
+  color:#b6c5d0 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-device-switch button.active {
+  border:1px solid #3b5668 !important;
+  background:#263d52 !important;
+  color:#b5e9f4 !important;
+  box-shadow:0 1px 4px rgba(0,0,0,.35) !important;
+}
+
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-hero,.doctors-hero,.contact-redesign-hero) {
+  border-color:#2b3c4d !important;
+  background:radial-gradient(ellipse at 82% 8%,rgba(36,105,117,.2),transparent 36%),linear-gradient(120deg,#142432,#172635 58%,#182534) !important;
+  color:#e4edf3;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-hero-copy h1,.doctors-hero h1) {
+  color:#e6eef5 !important;
+}
+:root[data-theme="dark"] .about-hero-copy h1 span,
+:root[data-theme="dark"] .pharmacy-directory-copy h1 span {
+  background-image:linear-gradient(100deg,#9ae5f5,#81e5d5 72%) !important;
+  -webkit-text-fill-color:transparent;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-hero-copy > p,.doctors-hero-content > p) {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) :is(.about-section-heading > span,.about-visual-card > span,.about-visual-card strong,.contact-redesign-section-heading > span,.contact-map-heading,.contact-map-link,.contact-info-item small,.pharmacy-eyebrow,.health-topics-eyebrow,.health-topic-label,.health-topic-content a) {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .about-visual-card small {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .contact-sticker strong {
+  color:#e4edf3 !important;
+}
+:root[data-theme="dark"] .doctors-count,
+:root[data-theme="dark"] .doctors-results-count {
+  border-color:#33485a !important;
+  background:#1b2a3a !important;
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-doctor-location,
+:root[data-theme="dark"] .home-wrapper .directory-doctor-room,
+:root[data-theme="dark"] .home-wrapper .directory-section-label {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-book-link {
+  border-color:#267e9b !important;
+  background:#15586f !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-book-link:hover {
+  background:#17677c !important;
+}
+:root[data-theme="dark"] .pharmacy-directory-cta {
+  background:linear-gradient(110deg,#155b76,#155a68) !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .contact-info-item .contact-info-sub-link {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .contact-info-item .contact-info-value {
+  color:#d5e0e8 !important;
+}
+:root[data-theme="dark"] .clinic-homepage :is(.health-topics-eyebrow,.health-topic-label,.health-topic-content a,.pharmacy-eyebrow) {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-quick-strip > button {
+  color:#e4edf4 !important;
+}
+:root[data-theme="dark"] .home-medicine-toolbar > span:first-child,
+:root[data-theme="dark"] .home-medicine-attribution a {
+  color:#79ded2 !important;
+}
+:root[data-theme="dark"] .support-bubble {
+  background:linear-gradient(145deg,#155b76,#155a68) !important;
+  color:#fff !important;
+}
+:root[data-theme="dark"] .about-hero-actions .btn-outline {
+  border-color:#4b6173 !important;
+  color:#d6e3eb !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-card {
+  border-color:#34495a !important;
+  background:linear-gradient(135deg,#182534,#172635) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-heading-icon {
+  border-color:#2b625d !important;
+  background:#193d3b !important;
+  color:#8fe0d4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-status-label {
+  border-color:#3a4e60 !important;
+  background:#1b2a3a !important;
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-form {
+  border-color:#34495a !important;
+  background:linear-gradient(145deg,#172635,#142230) !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-form-heading > span {
+  color:#aab9c9 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-field small {
+  color:#9aabba !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-consent {
+  border-color:#31534f !important;
+  background:#193531 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-consent strong {
+  color:#d8eee8 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-consent small,
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-form-footer p {
+  color:#b1c3c0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-form-footer {
+  border-color:#34495a !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-toggle.btn-outline {
+  border-color:#405568 !important;
+  background:#1b2a3a !important;
+  color:#dce7f0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .walk-in-toggle.btn-outline:hover {
+  background:#22384a !important;
+}
+
+:root[data-theme="dark"] .portal-admin .admin-module-hero,
+:root[data-theme="dark"] .portal-admin .doctor-admin-hero {
+  border-color:#33495b !important;
+  background:radial-gradient(ellipse at 90% 0%,rgba(83,182,215,.13),transparent 36%),linear-gradient(120deg,#172635,#192b3b 58%,#1b2a3a) !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-icon {
+  border-color:#41556b !important;
+  background:linear-gradient(145deg,#26394d,#203447) !important;
+  color:#b5c6f4 !important;
+  box-shadow:0 7px 18px rgba(0,0,0,.2) !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-eyebrow,
+:root[data-theme="dark"] .portal-admin .doctor-admin-eyebrow {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-copy h1,
+:root[data-theme="dark"] .portal-admin .admin-module-metric-copy strong {
+  color:#e6eef5 !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-copy p,
+:root[data-theme="dark"] .portal-admin .admin-module-metric-copy small,
+:root[data-theme="dark"] .portal-admin .admin-module-metric-copy em {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-metrics {
+  border-color:#34495a !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-metric {
+  border-color:#354b5c !important;
+  background:#1b2a3a !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-module-metric-icon,
+:root[data-theme="dark"] .portal-admin .admin-report-heading > span {
+  background:#233b4d !important;
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .portal-admin :is(.doctor-record-card,.clinic-admin-card,.clinic-admin-form,.doctor-create-form,.admin-inquiry-prompt,.admin-inquiry-item) {
+  border-color:#34495a !important;
+  background:#1b2a3a !important;
+  color:#dce7f0 !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-record-chips.times span {
+  border-color:#354b5c !important;
+  background:#172635 !important;
+  color:#d6e2eb !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-record-chip {
+  border-color:#704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-action-button {
+  border-color:#405568 !important;
+  background:#1b2a3a !important;
+  color:#dce7f0 !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-action-button.activate {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-action-button.edit {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-action-button.delete {
+  border-color:#704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .portal-admin .clinic-admin-empty {
+  border-color:#405568 !important;
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-account-tabs button.active {
+  border-color:#2b7c78 !important;
+  background:#193d47 !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-account-tabs button span {
+  background:#26394d !important;
+  color:#d1dce6 !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-account-tabs button.active span {
+  background:#24565e !important;
+  color:#d1f4ef !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-report-live,
+:root[data-theme="dark"] .portal-admin .admin-inquiry-selected-clinic,
+:root[data-theme="dark"] .portal-admin .admin-inquiry-clinic {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-report-bar-row > div:first-child,
+:root[data-theme="dark"] .portal-admin .admin-inquiry-copy p,
+:root[data-theme="dark"] .portal-admin .admin-inquiry-prompt-message {
+  color:#d1dce6 !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-report-track {
+  background:#26394d !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-busiest-count {
+  background:#21394a !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .portal-admin .clinic-ops-list article.low-stock {
+  border-color:#755829 !important;
+  background:#332b1f !important;
+}
+:root[data-theme="dark"] .portal-admin .low-stock-label {
+  background:#49391e !important;
+  color:#f5d28a !important;
+}
+:root[data-theme="dark"] .portal-admin .admin-inquiry-prompt-add-location {
+  border-color:#405568 !important;
+  background:#223549 !important;
+  color:#b5e9f4 !important;
+}
+:root[data-theme="dark"] .portal-admin .doctor-search {
+  border-color:#394c5e !important;
+  background:#111d2a !important;
+  color:#aab9c9 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .form-disclosure > summary {
+  border-color:#3a5265 !important;
+  background:#1b2a3a !important;
+  color:#d6e3eb !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .form-disclosure > summary:hover {
+  border-color:#426b78 !important;
+  background:#22384a !important;
+}

@@ -1,0 +1,5 @@
+node_modules/
+.env
+dist/
+backend/backups/
+.DS_Store

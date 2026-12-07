@@ -1,0 +1,12 @@
+import { HeartPulse, ShieldPlus, Smile, Sun } from 'lucide-react';
+
+const topics = [
+  { title: 'Cold and flu', label: 'RESPIRATORY HEALTH', Icon: ShieldPlus, theme: 'flu', copy: 'Common signs include fever, cough, sore throat, body aches, and fatigue. Breathing difficulty or chest pain needs urgent care.', source: 'https://www.cdc.gov/flu/signs-symptoms/index.html' },
+  { title: 'Heart warning signs', label: 'HEART HEALTH', Icon: HeartPulse, theme: 'heart', copy: 'Warning signs can include chest pressure, shortness of breath, arm or jaw pain, nausea, and lightheadedness. Suspected heart attack? Seek emergency care.', source: 'https://www.cdc.gov/heart-disease/about/heart-attack.html' },
+  { title: 'Everyday oral care', label: 'DENTAL HEALTH', Icon: Smile, theme: 'oral', copy: 'Brush twice daily and floss daily. Regular dental visits help catch cavities and other problems early.', source: 'https://www.cdc.gov/oral-health/prevention/oral-health-tips-for-adults.html' },
+  { title: 'Protect your skin', label: 'SKIN HEALTH', Icon: Sun, theme: 'skin', copy: 'Use shade, protective clothing, sunglasses, and broad-spectrum sunscreen to reduce UV exposure.', source: 'https://www.cdc.gov/skin-cancer/prevention/index.html' },
+];
+
+export default function HealthTopics() {
+  return <section className="home-section health-topics-section" aria-labelledby="health-topics-title"><div className="section-heading"><span className="health-topics-eyebrow">CAMPUS HEALTH GUIDE</span><h2 id="health-topics-title">Small steps for better health</h2><p>Explore trusted information about common health concerns and everyday prevention.</p></div><div className="health-topics-grid">{topics.map(({ title, label, Icon, theme, copy, source }) => <article className="health-topic-card" key={title}><div className={`health-topic-art ${theme}`} aria-hidden="true"><span className="health-art-orbit orbit-a"/><span className="health-art-orbit orbit-b"/><div className="health-art-icon"><Icon size={38} strokeWidth={1.8}/></div><span className="health-art-dot dot-a"/><span className="health-art-dot dot-b"/></div><div className="health-topic-content"><span className="health-topic-label">{label}</span><h3>{title}</h3><p>{copy}</p><a href={source}>Read CDC guidance <span aria-hidden="true">↗</span></a></div></article>)}</div><p className="health-topics-note">General education only. This information is not a diagnosis or a substitute for care from a health professional. For an emergency, contact local emergency services.</p></section>;
+}

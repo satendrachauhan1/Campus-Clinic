@@ -1,0 +1,9 @@
+.support-bubble { position: fixed; z-index: 100; right: 24px; bottom: 24px; display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid rgba(255,255,255,.88); border-radius: 50%; background: linear-gradient(145deg,#1679ad,#20b7bb); color: #fff; box-shadow: 0 10px 26px rgba(14,119,158,.28); transition: transform .22s ease,box-shadow .22s ease; animation: support-float 4s ease-in-out infinite; }
+.support-bubble:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 15px 32px rgba(14,119,158,.34); }
+.support-bubble-halo { position: absolute; inset: -5px; border: 1px solid rgba(32,174,188,.28); border-radius: inherit; animation: support-pulse 2.8s ease-out infinite; pointer-events: none; }
+.support-bubble-tooltip { position: absolute; right: calc(100% + 11px); display: inline-flex; align-items: center; gap: .25rem; padding: .48rem .65rem; border: 1px solid #e0eaf0; border-radius: 999px; background: #fff; color: #35526a; font-size: .7rem; font-weight: 700; white-space: nowrap; box-shadow: 0 5px 16px rgba(20,53,87,.1); opacity: 0; transform: translateX(5px); transition: opacity .18s ease,transform .18s ease; pointer-events: none; }
+.support-bubble:hover .support-bubble-tooltip,.support-bubble:focus-visible .support-bubble-tooltip { opacity: 1; transform: translateX(0); }
+@keyframes support-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes support-pulse { 0% { opacity: .72; transform: scale(.92); } 80%,100% { opacity: 0; transform: scale(1.28); } }
+@media(max-width:520px) { .support-bubble { right: 15px; bottom: 16px; width: 50px; height: 50px; } }
+@media(prefers-reduced-motion:reduce) { .support-bubble,.support-bubble-halo { animation: none; } }

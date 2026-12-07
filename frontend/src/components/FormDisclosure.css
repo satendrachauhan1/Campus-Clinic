@@ -1,0 +1,7 @@
+.form-disclosure { margin: .5rem 0; }
+.form-disclosure > summary { display: inline-flex; align-items: center; min-height: 40px; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--primary-dark); font-size: .86rem; font-weight: 600; cursor: pointer; list-style: none; }
+.form-disclosure > summary::-webkit-details-marker { display: none; }
+.form-disclosure > summary::before { margin-right: .5rem; content: '+'; font-size: 1.1rem; line-height: 1; }
+.form-disclosure[open] > summary::before { content: '−'; }
+.form-disclosure > summary:hover { border-color: var(--primary); background: #f0fdfa; }
+.form-disclosure-content { margin-top: .75rem; }

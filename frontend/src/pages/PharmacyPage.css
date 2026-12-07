@@ -1,0 +1,30 @@
+.pharmacy-directory-page { min-height:100vh; padding:0 1.25rem 2rem; background:radial-gradient(ellipse at 12% 7%,rgba(218,247,241,.75),transparent 32%),#f5f8fc; }
+.pharmacy-directory-hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); align-items:center; gap:2rem; max-width:1320px; min-height:410px; margin:0 auto; padding:3.2rem 0 2rem; }
+.pharmacy-directory-copy { max-width:740px; }
+.pharmacy-directory-copy h1 { margin:1rem 0 .7rem; color:#142b45; font-size:clamp(2.5rem,5.2vw,4.5rem); line-height:1; letter-spacing:-.06em; }
+.pharmacy-directory-copy h1 span { background:linear-gradient(100deg,#1679ad,#20aebc); background-clip:text; -webkit-text-fill-color:transparent; }
+.pharmacy-directory-copy > p { max-width:650px; color:#627b91; font-size:.98rem; line-height:1.7; }
+.pharmacy-directory-meta { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1rem; color:#7c909f; font-size:.73rem; }
+.pharmacy-directory-meta span:first-child { display:inline-flex; align-items:center; gap:.4rem; padding:.48rem .65rem; border:1px solid #d3e9ed; border-radius:10px; background:#f3fbfc; color:#237898; font-weight:750; }
+.pharmacy-directory-cta { display:inline-flex; min-height:45px; align-items:center; gap:.5rem; margin-top:1.1rem; padding:.65rem 1rem; border-radius:11px; background:linear-gradient(110deg,#1679ad,#20aebc); color:#fff; font-size:.82rem; font-weight:750; box-shadow:0 8px 20px rgba(22,121,173,.2); transition:transform .2s ease,box-shadow .2s ease; }
+.pharmacy-directory-cta:hover { transform:translateY(-2px); box-shadow:0 11px 25px rgba(22,121,173,.27); }
+.pharmacy-directory-visual { position:relative; display:grid; min-height:310px; place-items:center; isolation:isolate; }
+.pharmacy-directory-visual::before { position:absolute; z-index:-2; width:min(28vw,310px); aspect-ratio:1; border-radius:50%; background:linear-gradient(145deg,#d5f5ed,#dceafa 58%,#ebe6ff); box-shadow:inset 0 0 45px rgba(255,255,255,.75),0 20px 55px rgba(55,119,157,.12); content:''; animation:pharmacy-directory-glow 6s ease-in-out infinite alternate; }
+.pharmacy-directory-orbit { position:absolute; border:1px solid rgba(30,138,163,.2); border-radius:50%; }
+.pharmacy-directory-orbit.orbit-a { width:270px; height:270px; animation:pharmacy-directory-spin 26s linear infinite; }
+.pharmacy-directory-orbit.orbit-b { width:350px; height:220px; border-color:rgba(107,112,203,.18); transform:rotate(-24deg); }
+.pharmacy-directory-pill { display:grid; width:145px; height:145px; place-items:center; border:1px solid rgba(255,255,255,.85); border-radius:38px; background:linear-gradient(145deg,#fff,#e7f8f5); color:#078d91; box-shadow:0 22px 50px rgba(29,84,108,.15); transform:rotate(-12deg); animation:pharmacy-directory-float 5s ease-in-out infinite; }
+.pharmacy-directory-float { position:absolute; right:2%; bottom:16%; display:inline-flex; align-items:center; gap:.45rem; padding:.7rem .85rem; border:1px solid #fff; border-radius:13px; background:rgba(255,255,255,.92); color:#2a6571; font-size:.72rem; font-weight:750; box-shadow:0 12px 30px rgba(37,77,93,.1); }
+.pharmacy-directory-page .home-medicine-library.full-pharmacy-catalog { max-width:1320px; margin:0 auto; padding-top:1.2rem; }
+@keyframes pharmacy-directory-float { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
+@keyframes pharmacy-directory-glow { from { transform:scale(.96); opacity:.82; } to { transform:scale(1.04); opacity:1; } }
+@keyframes pharmacy-directory-spin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
+:root[data-theme="dark"] .pharmacy-directory-page { background:radial-gradient(ellipse at 12% 7%,rgba(22,80,82,.24),transparent 32%),#101a27; }
+:root[data-theme="dark"] .pharmacy-directory-copy h1 { color:#e6eef5; }
+:root[data-theme="dark"] .pharmacy-directory-copy > p,:root[data-theme="dark"] .pharmacy-directory-meta { color:#a7b8c6; }
+:root[data-theme="dark"] .pharmacy-directory-meta span:first-child { border-color:#33485a; background:#1b2a3a; color:#8bd9ed; }
+:root[data-theme="dark"] .pharmacy-directory-visual::before { background:linear-gradient(145deg,#213c49,#253951 58%,#32334e); }
+:root[data-theme="dark"] .pharmacy-directory-pill { border-color:#40596c; background:linear-gradient(145deg,#294458,#1d3a45); color:#8bd9ed; }
+:root[data-theme="dark"] .pharmacy-directory-float { border-color:#3b5367; background:#1b2a3a; color:#c9dce6; }
+@media(max-width:760px) { .pharmacy-directory-page { padding:0 .85rem 1.5rem; }.pharmacy-directory-hero { grid-template-columns:1fr; gap:.5rem; min-height:0; padding:2.2rem 0 1rem; }.pharmacy-directory-copy h1 { font-size:clamp(2.5rem,11vw,4rem); }.pharmacy-directory-visual { min-height:250px; }.pharmacy-directory-visual::before { width:210px; }.pharmacy-directory-orbit.orbit-a { width:210px; height:210px; }.pharmacy-directory-orbit.orbit-b { width:280px; height:180px; }.pharmacy-directory-pill { width:112px; height:112px; border-radius:30px; }.pharmacy-directory-float { right:4%; bottom:8%; } }
+@media(prefers-reduced-motion:reduce) { .pharmacy-directory-visual::before,.pharmacy-directory-orbit.orbit-a,.pharmacy-directory-pill { animation:none; } }
