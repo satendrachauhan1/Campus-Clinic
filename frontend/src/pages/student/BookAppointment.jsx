@@ -37,6 +37,7 @@ export default function BookAppointment() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const symptom = searchParams.get('symptom');
+  const requestedDoctorId = searchParams.get('doctor');
   const todayStr = localDateString(new Date());
   const doctorUnavailableOnDate = Boolean(
     selectedDoctor &&
@@ -61,7 +62,7 @@ export default function BookAppointment() {
         const { data } = await axiosInstance.get('/doctors');
         setDoctors(data.doctors);
         if (data.doctors.length > 0) {
-          setSelectedDoctor(data.doctors[0]);
+          setSelectedDoctor(data.doctors.find((doctor) => doctor._id === requestedDoctorId) || data.doctors[0]);
         }
       } catch (err) {
         setError('Failed to load clinic doctors.');
@@ -70,7 +71,7 @@ export default function BookAppointment() {
       }
     };
     fetchDoctors();
-  }, []);
+  }, [requestedDoctorId]);
 
   useEffect(() => {
     const hasDraft = Boolean(selectedSlot || reason.trim());

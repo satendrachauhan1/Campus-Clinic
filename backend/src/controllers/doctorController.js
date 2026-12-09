@@ -13,7 +13,7 @@ const ResourceReservation = require('../models/ResourceReservation');
 
 const getAllDoctors = async (req, res, next) => {
   try {
-    const filter = { isActive: true };
+    const filter = { isActive: true, isPubliclyVisible: { $ne: false } };
     if (req.query.specialization) filter.specialization = new RegExp(req.query.specialization.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     if (req.query.clinicId === 'none') filter.clinic = null;
     else if (req.query.clinicId) filter.clinic = req.query.clinicId;
@@ -216,7 +216,7 @@ const updateDoctorProfile = async (req, res, next) => {
       throw new Error('Doctor profile not found');
     }
 
-    const { name, profilePicture } = req.body;
+    const { name, profilePicture, bio, languages, phone, consultationType } = req.body;
     if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
       res.status(400);
       throw new Error('Name cannot be empty');
@@ -236,6 +236,14 @@ const updateDoctorProfile = async (req, res, next) => {
         throw new Error('Profile picture must be 2 MB or smaller');
       }
     }
+    if (consultationType !== undefined && !['In-person', 'In-person and teleconsultation'].includes(consultationType)) {
+      res.status(400);
+      throw new Error('Choose a valid consultation type');
+    }
+    if (languages !== undefined && !Array.isArray(languages)) {
+      res.status(400);
+      throw new Error('Languages must be an array');
+    }
 
     if (name !== undefined) {
       req.user.name = name.trim();
@@ -244,6 +252,10 @@ const updateDoctorProfile = async (req, res, next) => {
     if (profilePicture !== undefined) {
       profile.profilePicture = profilePicture;
     }
+    if (bio !== undefined) profile.bio = String(bio).trim();
+    if (languages !== undefined) profile.languages = languages.map((language) => String(language).trim()).filter(Boolean);
+    if (phone !== undefined) profile.phone = String(phone).trim();
+    if (consultationType !== undefined) profile.consultationType = consultationType;
 
     await profile.save();
     const updatedProfile = await DoctorProfile.findById(profile._id)

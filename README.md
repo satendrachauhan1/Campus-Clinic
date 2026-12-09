@@ -22,6 +22,8 @@ npm run dev
 
 Today's availability hides slots that have already started, and the booking API rejects past slots. Configure `CLINIC_TIME_ZONE` for the clinic's local time; it defaults to `Asia/Kolkata`.
 
+The fallback campus clinic location is Atria Institute of Technology, Anand Nagar, Hebbal, Bengaluru. Administrators configure each doctor's available weekdays and appointment slots; students can book only on dates when that doctor has availability.
+
 ### 2. Frontend Setup
 ```bash
 cd frontend

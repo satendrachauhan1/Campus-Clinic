@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, CalendarCheck, ClipboardCheck, HeartPulse, ShieldCheck, Stethoscope, UsersRound } from 'lucide-react';
+import { Activity, ArrowRight, CalendarCheck, ClipboardCheck, HeartPulse, ShieldCheck, Stethoscope, UsersRound, BellRing, Search, MessageSquareText, Pill, Clock3 } from 'lucide-react';
 import PublicHeader from '../components/PublicHeader';
 import useScrollMotion from '../hooks/useScrollMotion';
 import './Home.css';
@@ -10,6 +10,15 @@ const roles = [
   { Icon: CalendarCheck, title: 'Students', text: 'Find campus clinicians, request a suitable appointment, and keep visit details and follow-ups together.' },
   { Icon: Stethoscope, title: 'Clinicians', text: 'Review the day’s schedule, manage appointment requests, and document care and next steps.' },
   { Icon: ShieldCheck, title: 'Clinic administrators', text: 'Coordinate staff, clinic locations, opening hours, notices, and appointment operations.' },
+];
+
+const features = [
+  { Icon: CalendarCheck, title: 'Appointment booking', text: 'Choose an available clinician and time, then follow your request through the student portal.' },
+  { Icon: Search, title: 'Clinician directory', text: 'Browse clinician profiles, care areas, clinic days, and appointment availability.' },
+  { Icon: Clock3, title: 'Visit tracking', text: 'Keep upcoming and past appointments together with their latest status.' },
+  { Icon: BellRing, title: 'Clinic updates', text: 'See clinic announcements and important service notices in one place.' },
+  { Icon: Pill, title: 'Medicine information', text: 'Explore a searchable reference guide to common medicines, uses, and formulations.' },
+  { Icon: MessageSquareText, title: 'Clinic contact & feedback', text: 'Find clinic details, send an inquiry, and share feedback after a visit.' },
 ];
 
 export default function About() {
@@ -24,6 +33,8 @@ export default function About() {
     </div></section>
 
     <section className="about-purpose"><div className="about-section-heading"><span>ONE CONNECTED EXPERIENCE</span><h2>Designed around the people who use the clinic</h2><p>Each portal focuses on the next useful step, so patients and clinic teams can spend less time coordinating and more time focused on care.</p></div><div className="about-role-grid">{roles.map(({ Icon, title, text }, index) => <article className="about-role-card" key={title} style={{ '--about-delay': `${index * 80}ms` }}><span className="about-role-icon"><Icon size={21}/></span><small>0{index + 1} · PORTAL</small><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+
+    <section className="about-features" aria-labelledby="about-features-title"><div className="about-section-heading"><span>WHAT YOU CAN DO</span><h2 id="about-features-title">Useful clinic tools, all connected</h2><p>From finding a clinician to keeping track of a visit, the app brings everyday clinic tasks into one clear experience.</p></div><div className="about-feature-grid">{features.map(({ Icon, title, text }, index) => <article className="about-feature-card" key={title} style={{ '--feature-delay': `${index * 55}ms` }}><span className={`about-feature-icon tone-${index + 1}`}><Icon size={20}/></span><div><small>0{index + 1}</small><h3>{title}</h3><p>{text}</p></div></article>)}</div><p className="about-feature-note"><ShieldCheck size={16}/> Medicine entries provide general reference information; they are not prescriptions or a substitute for advice from a clinician or pharmacist.</p></section>
 
     <section className="about-principles"><div className="about-principles-card"><span className="about-principles-icon"><ClipboardCheck size={23}/></span><div><span className="about-eyebrow">BUILT FOR CLINIC COORDINATION</span><h2>Clear schedules. Thoughtful follow-up. A calmer clinic experience.</h2><p>Appointment status, availability, and care notes stay organized by role, with account access and patient information handled through protected clinic workflows.</p></div><Link to="/contact" aria-label="Contact Campus Clinic"><ArrowRight size={20}/></Link></div></section>
 

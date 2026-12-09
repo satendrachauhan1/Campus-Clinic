@@ -4,7 +4,6 @@ const {
   getAdminStats,
   getAdminDashboardActivity,
   getClinics,
-  createClinic,
   updateClinic,
   createDoctor,
   getAllDoctorsAdmin,
@@ -16,6 +15,7 @@ const {
   getAuditLogs,
   getManagedAccounts,
   setManagedAccountStatus,
+  deleteManagedAccount,
   createManagedAdmin,
 } = require('../controllers/adminController');
 const { protect } = require('../middleware/authMiddleware');
@@ -29,7 +29,6 @@ router.use(protect, authorize('admin'));
 router.get('/stats', getAdminStats);
 router.get('/dashboard-activity', getAdminDashboardActivity);
 router.get('/clinics', getClinics);
-router.post('/clinics', createClinic);
 router.put('/clinics/:id', updateClinic);
 router.get('/announcements', getAdminAnnouncements);
 router.post('/announcements', saveAnnouncement);
@@ -48,6 +47,7 @@ router.patch('/contact-inquiries/:id', updateContactInquiry);
 router.get('/accounts', getManagedAccounts);
 router.post('/accounts/admin', createManagedAdmin);
 router.patch('/accounts/:id/status', setManagedAccountStatus);
+router.delete('/accounts/:id', deleteManagedAccount);
 router.get('/resources', clinicOperations.getResources);
 router.post('/resources', clinicOperations.createResource);
 router.patch('/resources/:id', clinicOperations.adjustResource);

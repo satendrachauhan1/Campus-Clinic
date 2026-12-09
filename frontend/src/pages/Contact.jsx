@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, AlertCircle, ArrowUpRight, CalendarCheck, CheckCircle2, Clock3,
-  Headset, HeartPulse, Mail, MapPin, MessageCircle, Phone, Send, Sparkles,
+  Headset, HeartPulse, Mail, MapPin, MessageCircle, Phone, Send, Sparkles, Plus, Minus,
+  Building2, Microscope, GraduationCap, Accessibility, ContactRound, ClipboardList,
+  Stethoscope, ShieldAlert,
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { FALLBACK_CLINIC } from '../utils/clinicLocations';
@@ -16,12 +18,14 @@ export default function Contact() {
   const scrollMotionRef = useRef(null);
   useScrollMotion(scrollMotionRef);
   const [clinics, setClinics] = useState([]);
+  const [careAreas, setCareAreas] = useState([]);
   const [closures, setClosures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ name: '', email: '', role: '', message: '' });
   const [selectedClinicId, setSelectedClinicId] = useState('fallback');
   const [feedback, setFeedback] = useState(null);
   const [sending, setSending] = useState(false);
+  const [mapZoom, setMapZoom] = useState(14);
 
   useEffect(() => {
     let active = true;
@@ -36,10 +40,19 @@ export default function Contact() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    axiosInstance.get('/doctors').then(({ data }) => {
+      if (!active) return;
+      setCareAreas([...new Set((data.doctors || []).map((doctor) => doctor.specialization).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+    }).catch(() => { if (active) setCareAreas([]); });
+    return () => { active = false; };
+  }, []);
+
   const clinicList = clinics.length ? clinics : [{ ...FALLBACK_CLINIC, _id: 'fallback' }];
   const primaryClinic = clinicList[0];
-  const mapQuery = encodeURIComponent([primaryClinic.location, primaryClinic.address].filter(Boolean).join(', ') || 'Anandnagar, Hebbal, Bengaluru');
-  const mapsEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+  const mapQuery = encodeURIComponent([primaryClinic.location, primaryClinic.address].filter(Boolean).join(', ') || primaryClinic.name);
+  const mapsEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=${mapZoom}&ie=UTF8&iwloc=&output=embed`;
 
   const submitMessage = async (event) => {
     event.preventDefault();
@@ -65,7 +78,7 @@ export default function Contact() {
         <div className="contact-redesign-copy">
           <span className="contact-redesign-eyebrow"><Mail size={15}/> CONTACT THE CLINIC</span>
           <h1>We’re here to help</h1>
-          <p>Reach the campus clinic for appointment questions and general support.</p>
+          <p>Doctors visit campus on their scheduled days. Check date-specific availability when booking, or contact the clinic team for support.</p>
         </div>
         <div className="contact-sticker-board" aria-label="Clinic support, friendly help, and appointment booking">
           <Sparkles className="contact-sparkle sparkle-one" size={22}/><Sparkles className="contact-sparkle sparkle-two" size={18}/>
@@ -74,6 +87,21 @@ export default function Contact() {
           <div className="contact-sticker book-sticker"><CalendarCheck size={28}/><strong>Book &amp; Ask</strong></div>
         </div>
       </div>
+    </section>
+
+    <section className="atria-campus-context" aria-labelledby="atria-campus-title">
+      <div className="atria-campus-copy">
+        <span className="atria-campus-kicker"><Building2 size={15}/> ATRIA INSTITUTE OF TECHNOLOGY</span>
+        <h2 id="atria-campus-title">Campus care, right here in Hebbal.</h2>
+        <p>The clinic is based in Atria’s Anand Nagar campus in Bengaluru. Atria describes its setting as a 17.5-acre city campus with integrated learning and research spaces.</p>
+        <a href="https://atria.edu.in/" className="atria-campus-link">Explore Atria Institute <ArrowUpRight size={15}/></a>
+      </div>
+      <div className="atria-campus-facts" aria-label="Atria campus information">
+        <article><span><MapPin size={18}/></span><div><small>CAMPUS LOCATION</small><strong>Anand Nagar · Hebbal</strong><p>Bengaluru, Karnataka 560024</p></div></article>
+        <article><span><Building2 size={18}/></span><div><small>URBAN CAMPUS</small><strong>17.5 acres</strong><p>Atria’s city campus in Bengaluru</p></div></article>
+        <article><span><Microscope size={18}/></span><div><small>LEARNING SPACES</small><strong>Learning &amp; research</strong><p>Classrooms, labs, workshops, and research centres</p></div></article>
+      </div>
+      <div className="atria-campus-note"><GraduationCap size={17}/><span>Institute information is provided by Atria. For clinic hours, appointments, and care-team contacts, use the clinic details below.</span></div>
     </section>
 
     <section className="contact-redesign-main">
@@ -106,11 +134,22 @@ export default function Contact() {
           {feedback && <div className={`contact-form-feedback ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>{feedback.type === 'success' ? <CheckCircle2 size={17}/> : <AlertCircle size={17}/>}<span>{feedback.text}</span></div>}
         </form>
         </FormDisclosure>
-        <div className="contact-map-heading"><MapPin size={16}/><span>Find us in Anandnagar, Hebbal</span></div>
-        <div className="contact-map-frame"><iframe title="Map showing Campus Clinic in Anandnagar, Hebbal, Bengaluru" src={mapsEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div>
+        <div className="contact-map-heading"><MapPin size={16}/><span>Find us at {primaryClinic.location || primaryClinic.name}</span></div>
+        <div className="contact-map-frame"><iframe title={`Map showing ${primaryClinic.name} at ${primaryClinic.location || primaryClinic.address}`} src={mapsEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><div className="contact-map-zoom" role="group" aria-label="Map zoom controls"><button type="button" aria-label="Zoom map in" onClick={() => setMapZoom((zoom) => Math.min(19, zoom + 1))} disabled={mapZoom >= 19}><Plus size={17}/></button><button type="button" aria-label="Zoom map out" onClick={() => setMapZoom((zoom) => Math.max(10, zoom - 1))} disabled={mapZoom <= 10}><Minus size={17}/></button></div></div>
         <a className="contact-map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>View larger map <ArrowUpRight size={14}/></a>
       </aside>
     </section>
+    <section className="contact-visit-guide" aria-labelledby="contact-visit-guide-title">
+      <div className="contact-guide-heading"><span>PLAN YOUR VISIT</span><h2 id="contact-visit-guide-title">A few things to know before you come</h2><p>Clinic details can change. Contact the clinic team if you need help confirming arrangements.</p></div>
+      <div className="contact-guide-grid">
+        <article className="contact-guide-card"><span className="contact-guide-icon teal"><ClipboardList size={20}/></span><div><h3>Care areas</h3><p>Based on the clinicians currently listed in this portal.</p><div className="contact-care-tags">{careAreas.length ? careAreas.map((area) => <span key={area}>{area}</span>) : <span>Ask the clinic about current availability</span>}</div></div></article>
+        <article className="contact-guide-card"><span className="contact-guide-icon blue"><ContactRound size={20}/></span><div><h3>Campus entry</h3><p>Check current student ID or visitor entry requirements with campus security before travelling.</p><a href="https://atria.edu.in/" className="contact-guide-link">Atria campus information <ArrowUpRight size={14}/></a></div></article>
+        <article className="contact-guide-card"><span className="contact-guide-icon violet"><Accessibility size={20}/></span><div><h3>Accessibility support</h3><p>Need an accessible route or assistance? Call the clinic ahead to confirm the available arrangements.</p>{primaryClinic.phone && <a href={telLink(primaryClinic.phone)} className="contact-guide-link">Call the clinic <ArrowUpRight size={14}/></a>}</div></article>
+        <article className="contact-guide-card"><span className="contact-guide-icon peach"><Stethoscope size={20}/></span><div><h3>What to bring</h3><p>Keep your appointment details handy and bring a list of medicines, allergies, or questions you want to discuss.</p></div></article>
+      </div>
+    </section>
+    <section className="contact-emergency-banner" aria-label="Emergency guidance"><span className="contact-emergency-icon"><ShieldAlert size={21}/></span><div><strong>Need urgent emergency help?</strong><p>Call India’s emergency number <b>112</b>. This clinic portal and its message form are for routine enquiries, not emergency response.</p></div><a href="tel:112">Call 112 <ArrowUpRight size={15}/></a></section>
     <footer className="home-footer">Campus Clinic · Care for your campus community</footer>
   </main>;
 }
+

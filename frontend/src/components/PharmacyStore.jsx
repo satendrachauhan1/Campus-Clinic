@@ -7,25 +7,6 @@ import '../pages/Pharmacy.css';
 
 const PAGE_SIZE = 60;
 const CATEGORIES = ['All medicines', 'Heart & cardiology', 'Dental & oral', 'Fever & pain', 'Cough & breathing', 'Digestive health', 'Infections', 'Skin & allergy', 'Other'];
-const REPRESENTATIVE_PHOTOS = [
-  {
-    src: '/images/pharmacy/medicine-pills-freestocks.jpg',
-    title: 'Medications',
-    creator: 'freestocks.org',
-    sourceUrl: 'https://www.flickr.com/photos/135396164@N05/28531160554',
-    license: 'CC0 1.0',
-    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'
-  },
-  {
-    src: '/images/pharmacy/medicine-blister-packs-homedust.jpg',
-    title: 'White Pink and Yellow Blister Packs',
-    creator: 'Homedust.com',
-    sourceUrl: 'http://homedust.com/',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'
-  }
-];
-
 function getCategory(medicine) {
   const text = `${medicine.section} ${medicine.sections} ${medicine.name} ${medicine.indications}`.toLowerCase();
   if (/cardio|heart|hypertension|vascular|antithrombotic/.test(text)) return 'Heart & cardiology';
@@ -40,17 +21,27 @@ function getCategory(medicine) {
 
 function getMedicinePhoto(medicine) {
   if (medicine.imageUrl) return { src: medicine.imageUrl, alt: `${medicine.name} product`, representative: false };
-  const key = String(medicine._id || medicine.name || '');
-  let hash = 0;
-  for (let index = 0; index < key.length; index += 1) hash = ((hash << 5) - hash + key.charCodeAt(index)) | 0;
-  const photo = REPRESENTATIVE_PHOTOS[(hash >>> 0) % REPRESENTATIVE_PHOTOS.length];
-  return { ...photo, alt: `Representative medicine photo; not specific to ${medicine.name} or its brand`, representative: true };
+  const category = getCategory(medicine);
+  const key = String(medicine._id || medicine.name || 'Medicine');
+  const hash = Array.from(key).reduce((total, character) => (total * 31 + character.charCodeAt(0)) >>> 0, 0);
+  const hue = hash % 360;
+  const label = String(medicine.name || 'Medicine').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[character])).slice(0, 24);
+  const type = /cough|respiratory|syrup|liquid/i.test(category + key) ? 'bottle' : /dental|oral|skin|cream|gel/i.test(category + key) ? 'tube' : /digest|hydration|ors/i.test(category + key) ? 'sachet' : 'box';
+  const packageShape = type === 'bottle'
+    ? `<rect x="71" y="13" width="38" height="14" rx="4" fill="hsl(${hue + 35} 55% 35%)"/><rect x="61" y="25" width="58" height="82" rx="13" fill="hsl(${hue} 52% 91%)" stroke="hsl(${hue} 45% 53%)" stroke-width="2"/>`
+    : type === 'tube'
+      ? `<path d="M62 20h56l-8 75-20 18-20-18z" fill="hsl(${hue} 52% 91%)" stroke="hsl(${hue} 45% 53%)" stroke-width="2"/><rect x="78" y="111" width="24" height="7" rx="2" fill="hsl(${hue + 35} 55% 35%)"/>`
+      : type === 'sachet'
+        ? `<path d="M56 17h68l-5 91H61z" fill="hsl(${hue} 52% 91%)" stroke="hsl(${hue} 45% 53%)" stroke-width="2"/><path d="M56 25h68" stroke="hsl(${hue + 35} 55% 35%)" stroke-width="5"/>`
+        : `<rect x="52" y="15" width="76" height="101" rx="9" fill="hsl(${hue} 52% 91%)" stroke="hsl(${hue} 45% 53%)" stroke-width="2"/><path d="M53 32h74" stroke="hsl(${hue + 35} 55% 35%)" stroke-width="9"/>`;
+  const illustration = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="hsl(${hue} 65% 96%)"/><stop offset="1" stop-color="hsl(${hue + 30} 65% 89%)"/></linearGradient></defs><rect width="180" height="140" rx="14" fill="url(#bg)"/><circle cx="27" cy="30" r="12" fill="hsl(${hue + 75} 66% 79%)" opacity=".7"/><circle cx="150" cy="108" r="17" fill="hsl(${hue + 140} 62% 76%)" opacity=".55"/>${packageShape}<rect x="63" y="48" width="54" height="39" rx="5" fill="#fff" opacity=".94"/><text x="90" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="700" fill="#415568">${label}</text><path d="M77 70h26M82 76h16" stroke="hsl(${hue + 35} 55% 35%)" stroke-width="2" stroke-linecap="round"/><circle cx="${37 + (hash % 105)}" cy="${112 + (hash % 15)}" r="${4 + (hash % 4)}" fill="hsl(${hue + 35} 55% 35%)" opacity=".8"/><text x="90" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" letter-spacing="1" fill="#667b8d">REFERENCE ILLUSTRATION</text></svg>`;
+  return { src: `data:image/svg+xml,${encodeURIComponent(illustration)}`, alt: `Illustration for ${medicine.name}; not actual product or brand packaging`, representative: true };
 }
 
 function MedicinePhoto({ medicine, className = '' }) {
   const [unavailable, setUnavailable] = useState(false);
   const photo = getMedicinePhoto(medicine);
-  if (!unavailable) return <div className={`medicine-photo-frame ${className}`}><img className="medicine-photo-image" src={photo.src} alt={photo.alt} loading="lazy" onError={() => setUnavailable(true)}/>{photo.representative && <span className="medicine-photo-badge">Representative photo</span>}</div>;
+  if (!unavailable) return <div className={`medicine-photo-frame ${className}`}><img className="medicine-photo-image" src={photo.src} alt={photo.alt} loading="lazy" onError={() => setUnavailable(true)}/>{photo.representative && <span className="medicine-photo-badge">Medicine illustration</span>}</div>;
   return <div className={`${className} medicine-photo-placeholder`} role="img" aria-label={`No product photo available for ${medicine.name}`}><Pill size={22}/><span>Product photo unavailable</span></div>;
 }
 
@@ -95,7 +86,7 @@ function MedicineCard({ medicine }) {
             <span className="pharmacy-shop-category">{medicine.section || category}</span>
             <h2 id={`home-medicine-title-${medicine._id}`}>{medicine.name}</h2>
             <p id={`home-medicine-summary-${medicine._id}`}>WHO Essential Medicines reference · generic medicine</p>
-            {photo.representative && <p className="pharmacy-dialog-image-credit">Representative only—not this medicine or brand. Photo: <a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.title} by {photo.creator}</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a></p>}
+            {photo.representative && <p className="pharmacy-dialog-image-credit">Generic category illustration only—not this medicine or brand packaging.</p>}
             <span className="pharmacy-dialog-source"><ShieldCheck size={14}/> Reference information</span>
           </div>
           <button ref={closeRef} type="button" className="pharmacy-dialog-close" aria-label="Close medicine details" onClick={closeDetails}><X size={19}/></button>

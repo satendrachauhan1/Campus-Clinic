@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import DashboardLayout from './layouts/DashboardLayout';
 import ScrollToTop from './components/ScrollToTop';
 import ThemeSwitch from './components/ThemeSwitch';
@@ -57,9 +57,15 @@ function GlobalChrome() {
 
 function GlobalScrollMotion() {
   const rootRef = useRef(null);
-  useScrollMotion(rootRef);
+  const { pathname } = useLocation();
+  const isPortal = ['/student', '/doctor', '/admin'].some((prefix) => pathname.startsWith(prefix));
+  useEffect(() => {
+    document.documentElement.classList.toggle('portal-static-scroll-text', isPortal);
+    return () => document.documentElement.classList.remove('portal-static-scroll-text');
+  }, [isPortal]);
+  useScrollMotion(rootRef, { enabled: !isPortal, animateWords: !isPortal });
   return (
-    <div ref={rootRef} className="scroll-motion-root global-scroll-motion">
+    <div ref={rootRef} className={`scroll-motion-root global-scroll-motion${isPortal ? ' portal-motion-disabled' : ''}`}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />

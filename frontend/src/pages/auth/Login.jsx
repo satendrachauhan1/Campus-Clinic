@@ -19,6 +19,7 @@ export default function Login() {
   const registered = searchParams.get('registered') === '1';
   const approvalPending = searchParams.get('pending') === '1';
   const passwordReset = searchParams.get('passwordReset') === '1';
+  const requestedRedirect = searchParams.get('redirect') || '';
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -33,7 +34,8 @@ export default function Login() {
         return;
       }
       login(data.token, data.user);
-      navigate(`/${data.user.role}/dashboard`, { replace: true });
+      const safeStudentBooking = data.user.role === 'student' && portal === 'student' && /^\/student\/book(?:\?.*)?$/.test(requestedRedirect);
+      navigate(safeStudentBooking ? requestedRedirect : `/${data.user.role}/dashboard`, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'We could not sign you in with those details. Check your email and password and try again.');
     } finally {

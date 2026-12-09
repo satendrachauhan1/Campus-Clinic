@@ -449,6 +449,23 @@
 .doctors-page .directory-doctor-card:nth-child(4) { animation-delay: 165ms; }
 .doctors-page .directory-doctor-cover { background: radial-gradient(ellipse at 86% 8%,rgba(255,255,255,.45),transparent 33%),linear-gradient(110deg,#d7f5ec,#deebfa); }
 .doctors-page .directory-doctor-card:hover { border-color: #c9e2dd; box-shadow: 0 20px 42px rgba(21,69,73,.12); transform: translateY(-6px); }
+.doctors-page .doctors-card-grid { grid-template-columns: 1fr; gap: 14px; }
+.doctors-page .directory-doctor-card { display: grid; grid-template-columns: 150px minmax(0,1fr); }
+.doctors-page .directory-doctor-cover { grid-row: 1; grid-column: 1; height: 100%; min-height: 100%; }
+.doctors-page .directory-doctor-content { grid-row: 1; grid-column: 2; display: grid; grid-template-columns: minmax(180px,1fr) minmax(190px,1fr) minmax(210px,1.2fr) minmax(210px,1.2fr) minmax(205px,auto); align-items: center; gap: 0 16px; padding: 15px 19px; }
+.doctors-page .directory-doctor-photo { grid-row: 1 / span 2; grid-column: 1; width: 68px; height: 68px; margin: 0; }
+.doctors-page .directory-doctor-heading { grid-row: 1 / span 2; grid-column: 1; align-self: end; padding-left: 80px; }
+.doctors-page .directory-doctor-heading h3 { font-size: 1rem; }
+.doctors-page .directory-doctor-heading p { font-size: .78rem; }
+.doctors-page .directory-doctor-mark { display: none; }
+.doctors-page .directory-doctor-location { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.doctors-page .directory-doctor-room { grid-column: 2; grid-row: 2; align-self: start; }
+.doctors-page .directory-doctor-availability { min-width: 0; padding: 0; border: 0; }
+.doctors-page .directory-doctor-days { grid-column: 3; grid-row: 1 / span 2; }
+.doctors-page .directory-doctor-times { grid-column: 4; grid-row: 1 / span 2; }
+.doctors-page .directory-book-link { grid-column: 5; grid-row: 1 / span 2; margin: 0; }
+@media(max-width:1080px) { .doctors-page .directory-doctor-content { grid-template-columns:minmax(170px,1fr) minmax(180px,1fr) minmax(200px,1fr); }.doctors-page .directory-doctor-days { grid-column:2;grid-row:2; }.doctors-page .directory-doctor-times { grid-column:3;grid-row:1/span 2; }.doctors-page .directory-book-link { grid-column:1/-1;grid-row:3; }.doctors-page .directory-doctor-location { grid-column:2;grid-row:1; }.doctors-page .directory-doctor-room { grid-column:2;grid-row:2; } }
+@media(max-width:650px) { .doctors-page .directory-doctor-card { grid-template-columns:1fr; }.doctors-page .directory-doctor-cover { grid-row:1;grid-column:1;min-height:55px; }.doctors-page .directory-doctor-content { grid-row:2;grid-column:1;grid-template-columns:1fr 1fr;gap:10px; }.doctors-page .directory-doctor-photo { grid-row:1;grid-column:1; }.doctors-page .directory-doctor-heading { grid-row:1;grid-column:1/-1;min-height:68px;align-items:center;padding-left:78px; }.doctors-page .directory-doctor-location { grid-column:1/-1;grid-row:2; }.doctors-page .directory-doctor-room { grid-column:1/-1;grid-row:3; }.doctors-page .directory-doctor-days { grid-column:1/-1;grid-row:4; }.doctors-page .directory-doctor-times { grid-column:1/-1;grid-row:5; }.doctors-page .directory-book-link { grid-column:1/-1;grid-row:6; } }
 @keyframes doctors-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes doctors-orbit { to { transform: rotate(360deg); } }
 @keyframes doctors-float { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(-5deg) translateY(-6px); } }
@@ -1245,6 +1262,7 @@
 /* Scroll reveals and word-by-word heading motion shared by the public pages. */
 .global-scroll-motion { display:contents; }
 .scroll-motion-root.has-scroll-motion .scroll-reveal { opacity:0; transform:translate3d(0,30px,0) scale(.985); filter:blur(7px); animation:none; transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1),filter .72s ease; transition-delay:var(--scroll-delay,0ms); }
+.global-scroll-motion.portal-motion-disabled :is(.scroll-reveal,.scroll-word-reveal,.scroll-word-reveal .scroll-motion-word) { opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important; }
 .scroll-motion-root.has-scroll-motion .scroll-reveal.is-visible { opacity:1; transform:none; filter:none; animation:none; }
 .scroll-motion-root.has-scroll-motion .scroll-word-reveal .scroll-motion-word { display:inline-block; }
 .scroll-motion-root.has-scroll-motion .scroll-word-reveal:not(.is-visible) .scroll-motion-word { opacity:0; transform:translate3d(0,.48em,0) rotateX(-18deg) scale(.97); filter:blur(5px); }
@@ -1283,104 +1301,7 @@
 .clinic-homepage .clinic-steps-grid a,.clinic-homepage .clinic-steps-grid button { padding:.48rem .7rem; border-radius:999px; }
 .clinic-homepage .clinic-preview-card-heading a,.clinic-homepage .health-topic-content>a,.clinic-homepage .home-medicine-info-button { padding:.45rem .65rem; border-radius:999px; }
 .clinic-homepage .clinic-quick-strip>a,.clinic-homepage .clinic-quick-strip>button { border-radius:12px; }
-.clinic-homepage .clinic-primary-cta::before,
-.clinic-homepage .clinic-text-link::before,
-.clinic-homepage .public-site-cta::before,
-.clinic-homepage .clinic-quick-strip>a::before,
-.clinic-homepage .clinic-quick-strip>button::before,
-.clinic-homepage .clinic-steps-grid a::before,
-.clinic-homepage .clinic-steps-grid button::before,
-.clinic-homepage .clinic-next-visit>a::before,
-.clinic-homepage .home-doctors-action .btn::before,
-.clinic-homepage .clinic-preview-focus>a::before,
-.clinic-homepage .clinic-preview-focus>button::before,
-.clinic-homepage .clinic-preview-card-heading a::before,
-.clinic-homepage .clinic-home-footer a::before,
-.clinic-homepage .directory-book-link::before,
-.clinic-homepage .health-topic-content>a::before,
-.clinic-homepage .home-medicine-info-button::before,
-.clinic-homepage .home-medicine-browse-all .btn::before {
-  position:absolute;
-  z-index:-1;
-  inset:0;
-  border-radius:inherit;
-  background:#ffda4b;
-  content:'';
-  transform:translateX(-102%);
-  transition:transform .42s cubic-bezier(.2,.8,.2,1);
-}
-.clinic-homepage .clinic-primary-cta:hover::before,
-.clinic-homepage .clinic-primary-cta:focus-visible::before,
-.clinic-homepage .clinic-text-link:hover::before,
-.clinic-homepage .clinic-text-link:focus-visible::before,
-.clinic-homepage .public-site-cta:hover::before,
-.clinic-homepage .public-site-cta:focus-visible::before,
-.clinic-homepage .clinic-quick-strip>a:hover::before,
-.clinic-homepage .clinic-quick-strip>a:focus-visible::before,
-.clinic-homepage .clinic-quick-strip>button:hover::before,
-.clinic-homepage .clinic-quick-strip>button:focus-visible::before,
-.clinic-homepage .clinic-steps-grid a:hover::before,
-.clinic-homepage .clinic-steps-grid a:focus-visible::before,
-.clinic-homepage .clinic-steps-grid button:hover::before,
-.clinic-homepage .clinic-steps-grid button:focus-visible::before,
-.clinic-homepage .clinic-next-visit>a:hover::before,
-.clinic-homepage .clinic-next-visit>a:focus-visible::before,
-.clinic-homepage .home-doctors-action .btn:hover::before,
-.clinic-homepage .home-doctors-action .btn:focus-visible::before,
-.clinic-homepage .clinic-preview-focus>a:hover::before,
-.clinic-homepage .clinic-preview-focus>a:focus-visible::before,
-.clinic-homepage .clinic-preview-focus>button:hover::before,
-.clinic-homepage .clinic-preview-focus>button:focus-visible::before,
-.clinic-homepage .clinic-preview-card-heading a:hover::before,
-.clinic-homepage .clinic-preview-card-heading a:focus-visible::before,
-.clinic-homepage .clinic-home-footer a:hover::before,
-.clinic-homepage .clinic-home-footer a:focus-visible::before,
-.clinic-homepage .directory-book-link:hover::before,
-.clinic-homepage .directory-book-link:focus-visible::before,
-.clinic-homepage .health-topic-content>a:hover::before,
-.clinic-homepage .health-topic-content>a:focus-visible::before,
-.clinic-homepage .home-medicine-info-button:hover::before,
-.clinic-homepage .home-medicine-info-button:focus-visible::before,
-.clinic-homepage .home-medicine-browse-all .btn:hover::before,
-.clinic-homepage .home-medicine-browse-all .btn:focus-visible::before { transform:translateX(0); }
-.clinic-homepage .clinic-primary-cta:hover,
-.clinic-homepage .clinic-primary-cta:focus-visible,
-.clinic-homepage .clinic-text-link:hover,
-.clinic-homepage .clinic-text-link:focus-visible,
-.clinic-homepage .public-site-cta:hover,
-.clinic-homepage .public-site-cta:focus-visible,
-.clinic-homepage .clinic-quick-strip>a:hover,
-.clinic-homepage .clinic-quick-strip>a:focus-visible,
-.clinic-homepage .clinic-quick-strip>button:hover,
-.clinic-homepage .clinic-quick-strip>button:focus-visible,
-.clinic-homepage .clinic-steps-grid a:hover,
-.clinic-homepage .clinic-steps-grid a:focus-visible,
-.clinic-homepage .clinic-steps-grid button:hover,
-.clinic-homepage .clinic-steps-grid button:focus-visible,
-.clinic-homepage .clinic-next-visit>a:hover,
-.clinic-homepage .clinic-next-visit>a:focus-visible,
-.clinic-homepage .home-doctors-action .btn:hover,
-.clinic-homepage .home-doctors-action .btn:focus-visible,
-.clinic-homepage .clinic-preview-focus>a:hover,
-.clinic-homepage .clinic-preview-focus>button:hover,
-.clinic-homepage .clinic-preview-card-heading a:hover,
-.clinic-homepage .clinic-home-footer a:hover,
-.clinic-homepage .directory-book-link:hover,
-.clinic-homepage .health-topic-content>a:hover,
-.clinic-homepage .home-medicine-info-button:hover,
-.clinic-homepage .home-medicine-browse-all .btn:hover { color:#18374b!important; }
-.clinic-homepage .clinic-quick-strip>a:hover,
-.clinic-homepage .clinic-quick-strip>a:focus-visible,
-.clinic-homepage .clinic-quick-strip>button:hover,
-.clinic-homepage .clinic-quick-strip>button:focus-visible { background:transparent; }
-.clinic-homepage .clinic-quick-strip>a:hover b,
-.clinic-homepage .clinic-quick-strip>a:hover small,
-.clinic-homepage .clinic-quick-strip>button:hover b,
-.clinic-homepage .clinic-quick-strip>button:hover small { color:#18374b; }
-.clinic-homepage :is(.clinic-primary-cta,.clinic-text-link,.public-site-cta,.clinic-quick-strip>a,.clinic-quick-strip>button,.clinic-steps-grid a,.clinic-steps-grid button,.clinic-next-visit>a,.home-doctors-action .btn,.clinic-preview-focus>a,.clinic-preview-focus>button,.clinic-preview-card-heading a,.clinic-home-footer a,.directory-book-link,.health-topic-content>a,.home-medicine-info-button,.home-medicine-browse-all .btn):focus-visible { outline:3px solid rgba(238,193,42,.4); outline-offset:3px; }
-@media(prefers-reduced-motion:reduce) {
-  .clinic-homepage .clinic-primary-cta::before,.clinic-homepage .clinic-text-link::before,.clinic-homepage .public-site-cta::before,.clinic-homepage .clinic-quick-strip>a::before,.clinic-homepage .clinic-quick-strip>button::before,.clinic-homepage .clinic-steps-grid a::before,.clinic-homepage .clinic-steps-grid button::before,.clinic-homepage .clinic-next-visit>a::before,.clinic-homepage .home-doctors-action .btn::before,.clinic-homepage .clinic-preview-focus>a::before,.clinic-homepage .clinic-preview-focus>button::before,.clinic-homepage .clinic-preview-card-heading a::before,.clinic-homepage .clinic-home-footer a::before,.clinic-homepage .directory-book-link::before,.clinic-homepage .health-topic-content>a::before,.clinic-homepage .home-medicine-info-button::before,.clinic-homepage .home-medicine-browse-all .btn::before { transition:none; }
-}
+.clinic-homepage :is(.clinic-primary-cta,.clinic-text-link,.public-site-cta,.clinic-quick-strip>a,.clinic-quick-strip>button,.clinic-steps-grid a,.clinic-steps-grid button,.clinic-next-visit>a,.home-doctors-action .btn,.clinic-preview-focus>a,.clinic-preview-focus>button,.clinic-preview-card-heading a,.clinic-home-footer a,.directory-book-link,.health-topic-content>a,.home-medicine-info-button,.home-medicine-browse-all .btn):focus-visible { outline:3px solid rgba(39,135,183,.35); outline-offset:3px; }
 .clinic-homepage .pharmacy-store { padding-top: clamp(1rem,2.2vw,1.8rem); }
 .clinic-homepage .health-topics-section { padding-top: 2rem; }
 .clinic-homepage .health-topics-section .section-heading { margin-bottom: 1.2rem; }
@@ -1455,6 +1376,41 @@
 :root[data-theme="dark"] .pharmacy-category.active { border-color:#258f94; background:#185761; color:#b5f1f0; }
 :root[data-theme="dark"] .pharmacy-safety-note { border-color:#33485a; background:#182534; color:#bac8d3; }
 :root[data-theme="dark"] .pharmacy-safety-note strong { color:#e1eaf1; }
+/* Readable clinician rows with a dedicated, never-clipped booking action. */
+.doctors-page .doctor-directory-row { grid-template-columns: 138px minmax(0,1fr); min-width:0; overflow:hidden; }
+.doctors-page .doctor-directory-row > .directory-doctor-cover { grid-column:1;grid-row:1;min-height:100%;height:auto; }
+.doctors-page .doctor-directory-row-content { display:grid;grid-template-columns:minmax(205px,245px) minmax(0,1fr) minmax(220px,250px);align-items:center;gap:20px;min-width:0;padding:19px 22px; }
+.doctor-directory-profile { display:flex;align-items:center;gap:14px;min-width:0; }
+.doctor-directory-profile .directory-doctor-photo { flex:0 0 76px;width:76px;height:76px;margin:0;border:3px solid white; }
+.doctor-directory-name { min-width:0; }
+.doctor-directory-name h3 { color:#17334a;font-size:1.05rem;line-height:1.28;overflow-wrap:anywhere; }
+.doctor-directory-name p { margin-top:5px;color:#52728a;font-size:.84rem;font-weight:650;line-height:1.45; }
+.doctor-directory-facts { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px 15px;min-width:0; }
+.doctor-directory-facts .directory-doctor-location { grid-column:1/-1;grid-row:auto;align-items:flex-start;margin:0;color:#526b82;font-size:.83rem;line-height:1.45;overflow-wrap:anywhere; }
+.doctor-directory-facts .directory-doctor-location svg { margin-top:2px; }
+.doctor-directory-facts .directory-doctor-room { grid-column:1/-1;grid-row:auto;display:flex;gap:6px;align-items:center;color:#526b82;font-size:.8rem; }
+.doctor-directory-facts .directory-doctor-availability { grid-column:auto;grid-row:auto;min-width:0;padding:0;border:0; }
+.doctor-directory-facts .directory-section-label { gap:5px;font-size:.72rem;line-height:1.35; }
+.doctor-directory-facts .directory-day-list,.doctor-directory-facts .directory-slot-list { gap:5px; }
+.doctor-directory-facts .directory-day-list span,.doctor-directory-facts .directory-slot-list span,.doctor-directory-facts .directory-slot-list small { padding:5px 7px;font-size:.68rem; }
+.doctors-page .doctor-directory-row .directory-book-link { grid-column:auto;grid-row:auto;display:flex;width:100%;min-width:0;min-height:52px;justify-content:center;margin:0;padding:12px 15px;border-radius:12px;background:linear-gradient(110deg,#087f88,#1479ad);text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere; }
+.doctors-page .doctor-directory-row .directory-book-link svg { flex:0 0 auto; }
+.doctors-page .doctor-directory-row .directory-book-link:hover { background:linear-gradient(110deg,#066b73,#105f8b);transform:translateY(-1px); }
+.home-wrapper .directory-doctor-card:hover .directory-book-link,.home-wrapper .directory-doctor-card:hover .directory-book-link:hover { color:#fff!important; }
+.home-wrapper .directory-doctor-card:hover .directory-book-link svg { color:#fff!important; }
+@media(max-width:1120px) {
+  .doctors-page .doctor-directory-row { grid-template-columns:110px minmax(0,1fr); }
+  .doctors-page .doctor-directory-row-content { grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:15px;padding:16px; }
+  .doctors-page .doctor-directory-row .directory-book-link { grid-column:1/-1; }
+}
+@media(max-width:680px) {
+  .doctors-page .doctor-directory-row { grid-template-columns:minmax(0,1fr); }
+  .doctors-page .doctor-directory-row > .directory-doctor-cover { grid-column:1;grid-row:1;height:58px;min-height:58px; }
+  .doctors-page .doctor-directory-row-content { grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);gap:14px;padding:15px; }
+  .doctor-directory-profile .directory-doctor-photo { flex-basis:62px;width:62px;height:62px; }
+  .doctor-directory-facts { gap:10px; }
+  .doctors-page .doctor-directory-row .directory-book-link { grid-column:1;min-height:48px; }
+}
 @media(max-width:1100px) { .home-medicine-grid,.home-pharmacy-preview .home-medicine-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:760px) { .home-medicine-grid,.home-pharmacy-preview .home-medicine-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .home-medicine-toolbar { align-items:flex-start; flex-direction:column; }.home-medicine-grid,.home-pharmacy-preview .home-medicine-grid { grid-template-columns:1fr; gap:.65rem; }.home-medicine-card { display:grid; grid-template-columns:92px minmax(0,1fr); }.home-medicine-art { height:100%; min-height:110px; }.home-medicine-copy { min-height:0; padding:.7rem; }.home-medicine-pagination { gap:.55rem; }.home-medicine-pagination .btn { padding-inline:.5rem; } }

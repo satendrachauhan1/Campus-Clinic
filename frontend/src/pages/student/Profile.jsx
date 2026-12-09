@@ -68,12 +68,12 @@ export default function Profile() {
 
       <div className="card" style={{ maxWidth: '600px' }}>
         {message && (
-          <div style={{ background: '#dcfce7', color: '#15803d', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem' }}>
+          <div className="profile-form-success" style={{ background: '#dcfce7', color: '#15803d', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem' }}>
             {message}
           </div>
         )}
         {error && (
-          <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem' }}>
+          <div className="profile-form-error" style={{ background: '#fee2e2', color: '#b91c1c', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem' }}>
             {error}
           </div>
         )}

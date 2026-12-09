@@ -16,6 +16,10 @@ export default function AccountSettings({ role }) {
   const { user, updateUser } = useAuth();
   const [name, setName] = useState(user?.name || '');
   const [profilePicture, setProfilePicture] = useState('');
+  const [doctorBio, setDoctorBio] = useState('');
+  const [doctorLanguages, setDoctorLanguages] = useState('');
+  const [doctorPhone, setDoctorPhone] = useState('');
+  const [consultationType, setConsultationType] = useState('In-person');
   const [loading, setLoading] = useState(role === 'doctor');
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
@@ -33,6 +37,10 @@ export default function AccountSettings({ role }) {
         if (!active) return;
         setName(data.profile.user?.name || user?.name || '');
         setProfilePicture(data.profile.profilePicture || '');
+        setDoctorBio(data.profile.bio || '');
+        setDoctorLanguages((data.profile.languages || []).join(', '));
+        setDoctorPhone(data.profile.phone || '');
+        setConsultationType(data.profile.consultationType || 'In-person');
       })
       .catch((error) => {
         if (active) setProfileError(error.response?.data?.message || 'Could not load your doctor profile.');
@@ -70,7 +78,14 @@ export default function AccountSettings({ role }) {
     setProfileError('');
     try {
       if (role === 'doctor') {
-        const { data } = await axiosInstance.put('/doctors/profile', { name, profilePicture });
+        const { data } = await axiosInstance.put('/doctors/profile', {
+          name,
+          profilePicture,
+          bio: doctorBio,
+          languages: doctorLanguages.split(',').map((item) => item.trim()).filter(Boolean),
+          phone: doctorPhone,
+          consultationType,
+        });
         updateUser({ ...user, ...data.profile.user, role: 'doctor' });
         setName(data.profile.user?.name || name);
         setProfilePicture(data.profile.profilePicture || '');
@@ -125,6 +140,29 @@ export default function AccountSettings({ role }) {
             Full name
             <input type="text" required value={name} onChange={(event) => setName(event.target.value)} style={inputStyle} />
           </label>
+          {role === 'doctor' && (
+            <>
+              <label>
+                Phone number
+                <input type="tel" value={doctorPhone} onChange={(event) => setDoctorPhone(event.target.value)} style={inputStyle} />
+              </label>
+              <label>
+                Languages
+                <input type="text" value={doctorLanguages} onChange={(event) => setDoctorLanguages(event.target.value)} placeholder="English, Kannada, Hindi" style={inputStyle} />
+              </label>
+              <label>
+                Consultation type
+                <select value={consultationType} onChange={(event) => setConsultationType(event.target.value)} style={inputStyle}>
+                  <option>In-person</option>
+                  <option>In-person and teleconsultation</option>
+                </select>
+              </label>
+              <label>
+                Professional biography
+                <textarea value={doctorBio} onChange={(event) => setDoctorBio(event.target.value)} maxLength={2000} rows={4} style={{ ...inputStyle, resize: 'vertical' }} />
+              </label>
+            </>
+          )}
           {role === 'doctor' && (
             <div className="account-doctor-picture">
               <div className="account-doctor-picture-preview">

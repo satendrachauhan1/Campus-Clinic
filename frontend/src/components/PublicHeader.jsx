@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Activity, ArrowRight, Menu, ShieldCheck, Stethoscope, UserRound, X } from 'lucide-react';
+import { ArrowRight, Menu, ShieldCheck, Stethoscope, UserRound, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ThemeSwitch from './ThemeSwitch';
+import ModalPortal from './ModalPortal';
 import './PublicHeader.css';
 
 const LINKS = [
@@ -86,9 +87,9 @@ export default function PublicHeader() {
   return (
     <>
     <header className="public-site-header">
-      <Link to="/" className="public-site-brand" aria-label="Campus Clinic home">
-        <span className="public-site-mark"><Activity size={22}/></span>
-        <span>Campus <strong>Clinic</strong></span>
+      <Link to="/" className="public-site-brand" aria-label="Atria Institute of Technology Campus Clinic home">
+        <img className="public-site-logo" src="/images/atria-logo.png" alt="Atria Institute of Technology" />
+        <span className="public-site-brand-label">Campus Clinic</span>
       </Link>
       <button className="public-site-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
       <nav ref={navigationRef} className={`public-site-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
@@ -102,11 +103,11 @@ export default function PublicHeader() {
         <ThemeSwitch className="public-header-theme" />
         {user ? <Link to={`/${user.role}/dashboard`} className="public-site-cta">My portal <ArrowRight size={15}/></Link> : <>
           <button type="button" className="public-site-login" onClick={() => setPortalOpen(true)}><span>Sign in</span></button>
-          <Link to="/register" className="public-site-cta">Book a visit <ArrowRight size={15}/></Link>
+          <Link to="/register" className="public-site-cta">Register here <ArrowRight size={15}/></Link>
         </>}
       </div>
     </header>
-    {portalOpen && <div className="feedback-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPortalOpen(false); }}><section className="feedback-dialog portal-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-prompt-title"><h2 id="portal-prompt-title">Choose your portal</h2><p>Select your account type to continue to sign in.</p><div className="portal-card-grid">{PORTALS.map(({ id, label, Icon, detail }) => <button key={id} type="button" autoFocus={id === selectedPortal} aria-pressed={selectedPortal === id} className={`portal-choice-card ${selectedPortal === id ? 'selected' : ''}`} onClick={() => setSelectedPortal(id)}><span className="portal-choice-icon"><Icon size={25}/></span><strong>{label}</strong><small>{detail}</small></button>)}</div><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" onClick={() => setPortalOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => navigate(`/login?portal=${selectedPortal}`)}>Continue</button></div></section></div>}
+    {portalOpen && <ModalPortal><div className="feedback-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPortalOpen(false); }}><section className="feedback-dialog portal-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-prompt-title"><h2 id="portal-prompt-title">Choose your portal</h2><p>Select your account type to continue to sign in.</p><div className="portal-card-grid">{PORTALS.map(({ id, label, Icon, detail }) => <button key={id} type="button" autoFocus={id === selectedPortal} aria-pressed={selectedPortal === id} className={`portal-choice-card ${selectedPortal === id ? 'selected' : ''}`} onClick={() => setSelectedPortal(id)}><span className="portal-choice-icon"><Icon size={25}/></span><strong>{label}</strong><small>{detail}</small></button>)}</div><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" onClick={() => setPortalOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => navigate(`/login?portal=${selectedPortal}`)}>Continue</button></div></section></div></ModalPortal>}
     </>
   );
 }

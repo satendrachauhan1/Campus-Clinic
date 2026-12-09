@@ -538,6 +538,165 @@
   border-color:#34495a !important;
   background:linear-gradient(135deg,#182534,#172635) !important;
 }
+
+/* Keep fixed-color public-page details readable when their surrounding surfaces are dark. */
+:root[data-theme="dark"] .clinic-homepage .clinic-kicker,
+:root[data-theme="dark"] .clinic-homepage .home-medicine-category {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-rail button.active,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-rail button:hover {
+  background:#244350 !important;
+  color:#a5e8e2 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-week span { color:#b1c0ce !important; }
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-week b { color:#d5e0e8 !important; }
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-week .selected,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-week .selected b {
+  background:#214047 !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-focus > small,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-focus > p,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-openings > p,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-meta,
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-bottom {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-status { color:#79ded2 !important; }
+:root[data-theme="dark"] .clinic-homepage .clinic-preview-focus-icon {
+  border-color:#365c61 !important;
+  background:#1d3b43 !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .clinic-homepage .clinic-footer-brand {
+  color:#79ded2 !important;
+}
+:root[data-theme="dark"] .home-wrapper .home-medicine-info-button {
+  color:#79ded2 !important;
+}
+:root[data-theme="dark"] .home-wrapper .home-medicine-category {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-doctor-cover {
+  background:linear-gradient(125deg,#183447,#203a4c) !important;
+  filter:none !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-active-pill {
+  border-color:#365c55 !important;
+  background:#172a2c !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-doctor-cover-full .directory-active-pill {
+  border-color:#70563c !important;
+  background:#30271f !important;
+  color:#ffd0a1 !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-day-list span {
+  background:#1f4444 !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-slot-list span,
+:root[data-theme="dark"] .home-wrapper .directory-slot-list small {
+  border-color:#34495a !important;
+  background:#1b2a3a !important;
+  color:#d0dce5 !important;
+}
+:root[data-theme="dark"] .home-wrapper .directory-slot-list small,
+:root[data-theme="dark"] .home-wrapper .directory-day-list small {
+  background:transparent !important;
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-filters {
+  border-color:#34495a !important;
+  background:#182534 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-search {
+  border-color:#3a4e60 !important;
+  background:#111d2a !important;
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-search input::placeholder {
+  color:#9aabba !important;
+  opacity:1;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-filters label {
+  color:#c1ced8 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-state-card {
+  border-color:#34495a !important;
+  background:#182534 !important;
+  color:#d0dce5 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .doctors-state-card p {
+  color:#b1c0ce !important;
+}
+:root[data-theme="dark"] .contact-message-form label {
+  color:#c1ced8 !important;
+}
+:root[data-theme="dark"] .home-wrapper:not(.clinic-homepage) .contact-info-item a:not(.contact-info-value) {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .contact-form-feedback {
+  border-color:#285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .contact-form-feedback.error {
+  border-color:#704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .contact-form-feedback.warning {
+  border-color:#705c36 !important;
+  background:#382f1d !important;
+  color:#f0cd82 !important;
+}
+:root[data-theme="dark"] .contact-map-zoom {
+  border-color:#3a4e60 !important;
+  background:rgba(24,37,52,.96) !important;
+}
+:root[data-theme="dark"] .contact-map-zoom button {
+  background:#223447 !important;
+  color:#dce7f0 !important;
+}
+:root[data-theme="dark"] .contact-map-zoom button:hover:not(:disabled) {
+  background:#2b4858 !important;
+  color:#9be2d8 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .availability-status-message,
+:root[data-theme="dark"] .dashboard-wrapper .profile-form-success {
+  border:1px solid #285d49 !important;
+  background:#183b31 !important;
+  color:#9ce2bd !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .profile-form-error {
+  border:1px solid #704047 !important;
+  background:#3b252b !important;
+  color:#ffb4b4 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .availability-unavailable-date {
+  border:1px solid #704047 !important;
+  background:#30232a !important;
+  color:#ffb4c0 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .availability-day-button:not(.active) {
+  border-color:#3a4e60 !important;
+  background:#1b2a3a !important;
+  color:#d0dce5 !important;
+}
+:root[data-theme="dark"] .dashboard-wrapper .availability-day-button.active {
+  border-color:#3b8795 !important;
+  background:#17394b !important;
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .auth-form-options a,
+:root[data-theme="dark"] .auth-switch-copy a {
+  color:#8bd9ed !important;
+}
+:root[data-theme="dark"] .auth-back-home {
+  color:#b1c0ce !important;
+}
 :root[data-theme="dark"] .dashboard-wrapper .walk-in-heading-icon {
   border-color:#2b625d !important;
   background:#193d3b !important;

@@ -90,10 +90,14 @@ function revealWords(heading) {
   heading.classList.add('scroll-words-ready');
 }
 
-export default function useScrollMotion(rootRef) {
+export default function useScrollMotion(rootRef, { enabled = true, animateWords = true } = {}) {
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return undefined;
+    if (!root) return undefined;
+    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      root.classList.remove('has-scroll-motion');
+      return undefined;
+    }
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
@@ -116,14 +120,16 @@ export default function useScrollMotion(rootRef) {
         if (!target.classList.contains('is-visible')) revealObserver.observe(target);
       });
 
-      const headings = [];
-      if (node.matches(WORD_SELECTOR)) headings.push(node);
-      headings.push(...node.querySelectorAll(WORD_SELECTOR));
-      headings.forEach((heading) => {
-        revealWords(heading);
-        heading.classList.add('scroll-reveal', 'scroll-word-reveal');
-        if (!heading.classList.contains('is-visible')) revealObserver.observe(heading);
-      });
+      if (animateWords) {
+        const headings = [];
+        if (node.matches(WORD_SELECTOR)) headings.push(node);
+        headings.push(...node.querySelectorAll(WORD_SELECTOR));
+        headings.forEach((heading) => {
+          revealWords(heading);
+          heading.classList.add('scroll-reveal', 'scroll-word-reveal');
+          if (!heading.classList.contains('is-visible')) revealObserver.observe(heading);
+        });
+      }
     };
 
     root.classList.add('has-scroll-motion');
@@ -137,6 +143,7 @@ export default function useScrollMotion(rootRef) {
     return () => {
       mutationObserver.disconnect();
       revealObserver.disconnect();
+      root.classList.remove('has-scroll-motion');
     };
-  }, [rootRef]);
+  }, [rootRef, enabled, animateWords]);
 }

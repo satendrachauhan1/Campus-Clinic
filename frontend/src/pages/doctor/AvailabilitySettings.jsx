@@ -94,7 +94,7 @@ export default function AvailabilitySettings() {
       </div>
 
       {message && (
-        <div style={{ background: '#dcfce7', color: '#15803d', padding: '0.75rem', borderRadius: '8px', marginBottom: '1.25rem' }}>
+        <div className="availability-status-message" style={{ background: '#dcfce7', color: '#15803d', padding: '0.75rem', borderRadius: '8px', marginBottom: '1.25rem' }}>
           {message}
         </div>
       )}
@@ -114,7 +114,7 @@ export default function AvailabilitySettings() {
           />
         </div>
 
-        <div className="card"><h3 style={{ marginBottom: 10 }}>Leave and clinic holidays</h3><p style={{ color: 'var(--text-muted)', marginBottom: 10 }}>These dates will not accept appointment bookings.</p><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><input type="date" value={newUnavailableDate} onChange={(e) => setNewUnavailableDate(e.target.value)} style={{ padding: 10, border: '1px solid var(--border)', borderRadius: 8 }}/><button type="button" className="btn btn-outline" onClick={addUnavailableDate}>Add date</button></div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>{unavailableDates.map((date) => <span key={date} style={{ padding: '6px 10px', borderRadius: 8, background: '#fff1f2', color: '#be123c' }}>{date} <button type="button" aria-label={`Remove ${date}`} onClick={() => setUnavailableDates(unavailableDates.filter((d) => d !== date))} style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer' }}>×</button></span>)}</div></div>
+        <div className="card"><h3 style={{ marginBottom: 10 }}>Leave and clinic holidays</h3><p style={{ color: 'var(--text-muted)', marginBottom: 10 }}>These dates will not accept appointment bookings.</p><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><input type="date" value={newUnavailableDate} onChange={(e) => setNewUnavailableDate(e.target.value)} style={{ padding: 10, border: '1px solid var(--border)', borderRadius: 8 }}/><button type="button" className="btn btn-outline" onClick={addUnavailableDate}>Add date</button></div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>{unavailableDates.map((date) => <span key={date} className="availability-unavailable-date" style={{ padding: '6px 10px', borderRadius: 8, background: '#fff1f2', color: '#be123c' }}>{date} <button type="button" aria-label={`Remove ${date}`} onClick={() => setUnavailableDates(unavailableDates.filter((d) => d !== date))} style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer' }}>×</button></span>)}</div></div>
 
         <div className="card">
           <h3 style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -127,6 +127,7 @@ export default function AvailabilitySettings() {
                 <button
                   type="button"
                   key={day}
+                  className={`availability-day-button${active ? ' active' : ''}`}
                   onClick={() => toggleDay(day)}
                   style={{
                     padding: '0.5rem 0.95rem',

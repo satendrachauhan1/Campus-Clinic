@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { UserPlus, X, Pencil, Save, Trash2, Stethoscope, Search, MapPin, ChevronDown, Building2 } from 'lucide-react';
+import { UserPlus, X, Pencil, Save, Trash2, Stethoscope, Search, MapPin, Building2 } from 'lucide-react';
 import axiosInstance from '../../api/axiosInstance';
 import FeedbackDialog from '../../components/FeedbackDialog';
 import { getStaffTitle, STAFF_TITLES } from '../../utils/staffTitle';
 import AdminModuleHeader from '../../components/AdminModuleHeader';
+import ModalPortal from '../../components/ModalPortal';
 
 const ONE_HOUR_SLOTS = Array.from({ length: 13 }, (_, index) => {
   const start = new Date(2000, 0, 1, 7 + index);
@@ -15,32 +16,38 @@ const ONE_HOUR_SLOTS = Array.from({ length: 13 }, (_, index) => {
 export default function ManageDoctors() {
   const [doctors, setDoctors] = useState([]);
   const [clinics, setClinics] = useState([]);
-  const [clinicDraft, setClinicDraft] = useState({ name: '', location: '', address: '', phone: '', whatsapp: '', email: '', hours: '' });
   const [editingClinicId, setEditingClinicId] = useState(null);
   const [clinicEditDraft, setClinicEditDraft] = useState({});
-  const [formData, setFormData] = useState({
-    name: '',
-    title: 'Dr.',
-    email: '',
-    password: '',
-    specialization: '',
-    qualification: 'MBBS',
-    roomNumber: 'Room 101',
-    clinicId: '',
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [formOpen, setFormOpen] = useState(false);
-  const [clinicFormOpen, setClinicFormOpen] = useState(false);
   const [doctorQuery, setDoctorQuery] = useState('');
   const [doctorStatus, setDoctorStatus] = useState('All');
-  const [customSpecialization, setCustomSpecialization] = useState('');
   const [dialog, setDialog] = useState({ open: false, type: 'success', title: '', message: '' });
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const [newClosedDate, setNewClosedDate] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newDoctor, setNewDoctor] = useState({
+    title: 'Dr.',
+    name: '',
+    email: '',
+    password: '',
+    specialization: '',
+    qualification: 'MBBS',
+    licenseNumber: '',
+    experienceYears: 0,
+    bio: '',
+    languages: '',
+    consultationType: 'In-person',
+    appointmentDurationMinutes: 60,
+    maxAppointmentsPerSlot: 1,
+    roomNumber: 'Room 101',
+    phone: '',
+    isPubliclyVisible: true,
+    credentialsVerifiedAt: '',
+    joinedAt: '',
+  });
 
   const fetchDoctors = async () => {
     try {
@@ -58,41 +65,49 @@ export default function ManageDoctors() {
     fetchClinics();
   }, []);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  useEffect(() => {
+    if (!editingId) return undefined;
+    const handleKeyDown = (event) => { if (event.key === 'Escape') setEditingId(null); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editingId]);
 
-  const handleCreateDoctor = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError('');
-
+  const createDoctor = async (event) => {
+    event.preventDefault();
+    setCreating(true);
     try {
-      const submittedData = { ...formData, specialization: formData.specialization === 'Other' ? customSpecialization.trim() : formData.specialization };
-      await axiosInstance.post('/admin/doctors', submittedData);
-      const createdName = formData.name;
-      setFormData({
-        name: '',
-        title: 'Dr.',
-        email: '',
-        password: '',
-        specialization: '',
-        qualification: 'MBBS',
-        roomNumber: 'Room 101',
+      const payload = {
+        ...newDoctor,
+        name: newDoctor.name.trim(),
+        email: newDoctor.email.trim().toLowerCase(),
+        specialization: newDoctor.specialization.trim(),
+        qualification: newDoctor.qualification.trim(),
+        licenseNumber: newDoctor.licenseNumber.trim(),
+        bio: newDoctor.bio.trim(),
+        languages: newDoctor.languages.split(',').map((item) => item.trim()).filter(Boolean),
+        experienceYears: Number(newDoctor.experienceYears),
+        appointmentDurationMinutes: Number(newDoctor.appointmentDurationMinutes),
+        maxAppointmentsPerSlot: Number(newDoctor.maxAppointmentsPerSlot),
+        credentialsVerifiedAt: newDoctor.credentialsVerifiedAt || null,
+        joinedAt: newDoctor.joinedAt || null,
+      };
+      await axiosInstance.post('/admin/doctors', payload);
+      setCreateOpen(false);
+      setNewDoctor({
+        title: 'Dr.', name: '', email: '', password: '', specialization: '', qualification: 'MBBS',
+        licenseNumber: '', experienceYears: 0, bio: '', languages: '', consultationType: 'In-person',
+        appointmentDurationMinutes: 60, maxAppointmentsPerSlot: 1, roomNumber: 'Room 101',
+        phone: '', isPubliclyVisible: true, credentialsVerifiedAt: '', joinedAt: '',
       });
-      setCustomSpecialization('');
       await fetchDoctors();
-      setFormOpen(false);
-      setDialog({ open: true, type: 'success', title: 'Clinic staff account created', message: `${formData.title} ${createdName} was added to the clinic successfully.` });
+      setDialog({ open: true, type: 'success', title: 'Doctor account created', message: 'The clinician was added to Atria Institute of Technology Campus Clinic.' });
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add doctor');
-      setDialog({ open: true, type: 'error', title: 'Could not create account', message: err.response?.data?.message || 'Failed to add doctor.' });
+      setDialog({ open: true, type: 'error', title: 'Could not create doctor', message: err.response?.data?.message || 'The doctor account could not be created.' });
     } finally {
-      setSubmitting(false);
+      setCreating(false);
     }
   };
 
-  const createClinic = async (e) => { e.preventDefault(); try { const { data } = await axiosInstance.post('/admin/clinics', clinicDraft); setClinics((items) => [...items, data.clinic].sort((a,b) => a.name.localeCompare(b.name))); setClinicDraft({ name: '', location: '', address: '', phone: '', whatsapp: '', email: '', hours: '' }); setDialog({ open: true, type: 'success', title: 'Clinic added', message: 'The clinic and its contact details are ready.' }); } catch (err) { setDialog({ open: true, type: 'error', title: 'Could not add clinic', message: err.response?.data?.message || 'Try again.' }); } };
   const saveClinicDetails = async (e) => { e.preventDefault(); try { const { data } = await axiosInstance.put(`/admin/clinics/${editingClinicId}`, clinicEditDraft); setClinics((items) => items.map((clinic) => clinic._id === editingClinicId ? data.clinic : clinic)); setEditingClinicId(null); setDialog({ open: true, type: 'success', title: 'Clinic details updated', message: 'The public contact page now uses these clinic details.' }); } catch (err) { setDialog({ open: true, type: 'error', title: 'Clinic update failed', message: err.response?.data?.message || 'Could not save clinic details.' }); } };
 
   const handleToggleStatus = async (id) => {
@@ -106,7 +121,28 @@ export default function ManageDoctors() {
 
   const startEdit = (doc) => {
     setEditingId(doc._id);
-    setEditData({ name: doc.user?.name || doc.name || '', title: getStaffTitle(doc), email: doc.user?.email || doc.email || '', specialization: doc.specialization || '', qualification: doc.qualification || '', roomNumber: doc.roomNumber || '', clinicId: doc.clinic?._id || '', availableDays: doc.availableDays || [], timeSlots: doc.timeSlots || [], unavailableDates: doc.unavailableDates || [] });
+    setEditData({
+      name: doc.user?.name || doc.name || '',
+      title: getStaffTitle(doc),
+      email: doc.user?.email || doc.email || '',
+      specialization: doc.specialization || '',
+      qualification: doc.qualification || '',
+      licenseNumber: doc.licenseNumber || '',
+      experienceYears: doc.experienceYears ?? 0,
+      bio: doc.bio || '',
+      languages: (doc.languages || []).join(', '),
+      consultationType: doc.consultationType || 'In-person',
+      appointmentDurationMinutes: doc.appointmentDurationMinutes ?? 60,
+      maxAppointmentsPerSlot: doc.maxAppointmentsPerSlot ?? 1,
+      roomNumber: doc.roomNumber || '',
+      phone: doc.phone || '',
+      isPubliclyVisible: doc.isPubliclyVisible !== false,
+      credentialsVerifiedAt: doc.credentialsVerifiedAt ? new Date(doc.credentialsVerifiedAt).toISOString().slice(0, 10) : '',
+      joinedAt: doc.joinedAt ? new Date(doc.joinedAt).toISOString().slice(0, 10) : '',
+      availableDays: doc.availableDays || [],
+      timeSlots: doc.timeSlots || [],
+      unavailableDates: doc.unavailableDates || [],
+    });
   };
 
   const saveEdit = async (e) => {
@@ -118,11 +154,21 @@ export default function ManageDoctors() {
         email: editData.email.trim().toLowerCase(),
         specialization: editData.specialization.trim(),
         qualification: editData.qualification.trim(),
+        licenseNumber: editData.licenseNumber.trim(),
+        experienceYears: Number(editData.experienceYears),
+        bio: editData.bio.trim(),
+        languages: editData.languages.split(',').map((item) => item.trim()).filter(Boolean),
+        consultationType: editData.consultationType,
+        appointmentDurationMinutes: Number(editData.appointmentDurationMinutes),
+        maxAppointmentsPerSlot: Number(editData.maxAppointmentsPerSlot),
         roomNumber: editData.roomNumber.trim(),
+        phone: editData.phone.trim(),
+        isPubliclyVisible: editData.isPubliclyVisible,
+        credentialsVerifiedAt: editData.credentialsVerifiedAt || null,
+        joinedAt: editData.joinedAt || null,
         availableDays: editData.availableDays,
         timeSlots: editData.timeSlots,
         unavailableDates: editData.unavailableDates,
-        clinicId: editData.clinicId,
       });
       setDoctors((current) => current.map((doctor) => doctor._id === editingId ? data.doctor : doctor));
       setEditingId(null);
@@ -164,54 +210,49 @@ export default function ManageDoctors() {
         { label: 'Staff members', value: doctors.length, Icon: Stethoscope },
         { label: 'Active clinicians', value: doctors.filter((doctor) => doctor.isActive).length, Icon: UserPlus },
         { label: 'Clinic locations', value: clinics.length, Icon: Building2 },
-      ]} actions={
-          <button type="button" className="btn btn-primary" onClick={() => { setFormOpen((open) => !open); setClinicFormOpen(false); setError(''); }} aria-expanded={formOpen} aria-controls="create-doctor-form"><UserPlus size={17}/>{formOpen ? 'Close staff form' : 'Add clinic staff'}</button>
-      }/>
+      ]}/>
 
       <section className="card clinic-admin-section">
-        <div className="clinic-admin-heading"><div><span className="doctor-admin-eyebrow">LOCATIONS</span><h2>Clinic locations</h2><p>{clinics.length} location{clinics.length === 1 ? '' : 's'} · Contact details shown on the public Contact page</p></div><button type="button" className="btn btn-outline" onClick={() => setClinicFormOpen((open) => !open)} aria-expanded={clinicFormOpen} aria-controls="clinic-create-form"><ChevronDown size={17} className={clinicFormOpen ? 'rotate-icon' : ''}/>{clinicFormOpen ? 'Hide form' : 'Add location'}</button></div>
-        {clinicFormOpen && <form id="clinic-create-form" onSubmit={createClinic} className="clinic-admin-form"><input aria-label="Clinic name" required placeholder="Clinic name" value={clinicDraft.name} onChange={(e) => setClinicDraft({ ...clinicDraft, name: e.target.value })} style={inputStyle}/><input aria-label="Building or campus" placeholder="Building / campus" value={clinicDraft.location} onChange={(e) => setClinicDraft({ ...clinicDraft, location: e.target.value })} style={inputStyle}/><input aria-label="Street address" placeholder="Street address" value={clinicDraft.address} onChange={(e) => setClinicDraft({ ...clinicDraft, address: e.target.value })} style={inputStyle}/><input aria-label="Clinic phone" type="tel" placeholder="Phone number" value={clinicDraft.phone} onChange={(e) => setClinicDraft({ ...clinicDraft, phone: e.target.value })} style={inputStyle}/><input aria-label="Clinic WhatsApp" type="tel" placeholder="WhatsApp number (with country code)" value={clinicDraft.whatsapp} onChange={(e) => setClinicDraft({ ...clinicDraft, whatsapp: e.target.value })} style={inputStyle}/><input aria-label="Clinic email" type="email" placeholder="Contact email" value={clinicDraft.email} onChange={(e) => setClinicDraft({ ...clinicDraft, email: e.target.value })} style={inputStyle}/><input aria-label="Clinic opening hours" placeholder="Opening hours" value={clinicDraft.hours} onChange={(e) => setClinicDraft({ ...clinicDraft, hours: e.target.value })} style={inputStyle}/><button className="btn btn-primary">Save clinic</button></form>}
+        <div className="clinic-admin-heading"><div><span className="doctor-admin-eyebrow">LOCATIONS</span><h2>Clinic locations</h2><p>{clinics.length} location{clinics.length === 1 ? '' : 's'} · Contact details shown on the public Contact page</p></div></div>
         {clinics.length > 0 ? <div className="clinic-admin-grid">{clinics.map((clinic) => <article key={clinic._id} className="clinic-admin-card"><div className="clinic-admin-card-title"><div className="feature-icon-box"><MapPin size={19}/></div><div><h3>{clinic.name}</h3><p>{[clinic.location, clinic.hours].filter(Boolean).join(' · ') || 'Clinic location'}</p></div><button type="button" className="btn btn-outline" onClick={() => { setEditingClinicId(clinic._id); setClinicEditDraft({ name: clinic.name || '', location: clinic.location || '', address: clinic.address || '', phone: clinic.phone || '', whatsapp: clinic.whatsapp || '', email: clinic.email || '', hours: clinic.hours || '' }); }}>Edit</button></div><p className="clinic-admin-contact">{[clinic.address, clinic.phone, clinic.whatsapp, clinic.email].filter(Boolean).join(' · ') || 'Contact details not set'}</p>{editingClinicId === clinic._id && <form onSubmit={saveClinicDetails} className="clinic-admin-form clinic-admin-edit"><input aria-label="Edit clinic name" required value={clinicEditDraft.name} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, name: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic location" placeholder="Building / campus" value={clinicEditDraft.location} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, location: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic address" placeholder="Street address" value={clinicEditDraft.address} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, address: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic phone" type="tel" placeholder="Phone number" value={clinicEditDraft.phone} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, phone: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic WhatsApp" type="tel" placeholder="WhatsApp number" value={clinicEditDraft.whatsapp} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, whatsapp: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic email" type="email" placeholder="Contact email" value={clinicEditDraft.email} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, email: e.target.value })} style={inputStyle}/><input aria-label="Edit clinic hours" placeholder="Opening hours" value={clinicEditDraft.hours} onChange={(e) => setClinicEditDraft({ ...clinicEditDraft, hours: e.target.value })} style={inputStyle}/><div className="clinic-admin-edit-actions"><button className="btn btn-primary">Save details</button><button type="button" className="btn btn-outline" onClick={() => setEditingClinicId(null)}>Cancel</button></div></form>}</article>)}</div> : <div className="clinic-admin-empty"><Building2 size={20}/><span>No clinic locations added yet.</span></div>}
       </section>
 
-      {formOpen && <div className="card doctor-create-panel" style={{ marginBottom: '1.25rem', position: 'relative' }}>
-
-        <button type="button" onClick={() => { setFormOpen(false); setError(''); }} aria-label="Close doctor form" title="Close form" style={{ position: 'absolute', top: '1rem', right: '1rem', border: 0, borderRadius: 6, padding: 5, background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button><h3 style={{ margin: '1rem 2rem 1rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <UserPlus size={20} color="#0d9488" /> Add New Clinic Staff Member
-        </h3>
-        {formOpen && error && (
-          <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '0.7rem', borderRadius: '8px', marginBottom: '1rem' }}>
-            {error}
-          </div>
-        )}
-
-        <form id="create-doctor-form" onSubmit={handleCreateDoctor} className="doctor-create-form">
-          <select name="title" required value={formData.title} onChange={handleChange} aria-label="Staff title" style={inputStyle}>{STAFF_TITLES.map((title) => <option key={title} value={title}>{title}</option>)}</select>
-          <input name="name" type="text" required placeholder="Full Name" value={formData.name} onChange={handleChange} style={inputStyle} />
-          <input name="email" type="email" required placeholder="Email (Login ID)" value={formData.email} onChange={handleChange} style={inputStyle} />
-          <input name="password" type="password" required minLength={8} placeholder="Temporary Password (8+ characters)" value={formData.password} onChange={handleChange} style={inputStyle} />
-          <div>
-            <select name="specialization" required value={formData.specialization} onChange={handleChange} style={inputStyle} aria-label="Doctor specialization">
-              <option value="" disabled>Select specialization</option>
-              {['General Physician', 'Cardiologist', 'Dermatologist', 'Pediatrician', 'Orthopedist', 'Gynecologist', 'Ophthalmologist', 'ENT Specialist', 'Dentist', 'Psychiatrist', 'Physiotherapist', 'Other'].map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
-          </div>
-          {formData.specialization === 'Other' && <input name="customSpecialization" type="text" required placeholder="Specify specialization" value={customSpecialization} onChange={(e) => setCustomSpecialization(e.target.value)} style={inputStyle} />}
-          <input name="qualification" type="text" placeholder="Qualification (e.g., MBBS, MD)" value={formData.qualification} onChange={handleChange} style={inputStyle} />
-          <input name="roomNumber" type="text" placeholder="Clinic Room (e.g., Room 102)" value={formData.roomNumber} onChange={handleChange} style={inputStyle} />
-          {clinics.length > 0 && <select name="clinicId" value={formData.clinicId} onChange={handleChange} aria-label="Assign clinic" style={inputStyle}><option value="">Main clinic (unassigned)</option>{clinics.map((clinic) => <option key={clinic._id} value={clinic._id}>{clinic.name}{clinic.location ? ` — ${clinic.location}` : ''}</option>)}</select>}
-
-          <div style={{ gridColumn: '1 / -1' }}>
-            <button type="submit" disabled={submitting} className="btn btn-primary">
-              {submitting ? 'Creating Account...' : 'Create Staff Account'}
-            </button>
-          </div>
-        </form></div>}
       <FeedbackDialog {...dialog} onClose={() => setDialog((current) => ({ ...current, open: false }))} />
-      {deleteTarget && <div className="feedback-backdrop"><section className="feedback-dialog error" role="alertdialog" aria-modal="true" aria-labelledby="delete-doctor-title"><button className="feedback-close" type="button" onClick={() => setDeleteTarget(null)} aria-label="Close delete confirmation"><X size={20}/></button><Trash2 className="feedback-icon" size={64}/><h2 id="delete-doctor-title">Permanently delete clinic staff member?</h2><p>This removes {getStaffTitle(deleteTarget)} {deleteTarget.user?.name || deleteTarget.name || 'this staff member'} and their account. Type <strong>DELETE</strong> to confirm.</p><input autoFocus aria-label="Type DELETE to confirm" value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} placeholder="Type DELETE" style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--border)', borderRadius: 8, marginBottom: 14 }}/><div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}><button type="button" className="btn btn-outline" onClick={() => setDeleteTarget(null)}>Cancel</button><button type="button" className="btn" disabled={deleteConfirmation !== 'DELETE'} onClick={confirmDelete} style={{ background: 'var(--danger)', color: '#fff' }}>Delete permanently</button></div></section></div>}
+      {deleteTarget && <ModalPortal><div className="feedback-backdrop"><section className="feedback-dialog error" role="alertdialog" aria-modal="true" aria-labelledby="delete-doctor-title"><button className="feedback-close" type="button" onClick={() => setDeleteTarget(null)} aria-label="Close delete confirmation"><X size={20}/></button><Trash2 className="feedback-icon" size={64}/><h2 id="delete-doctor-title">Permanently delete clinic staff member?</h2><p>This removes {getStaffTitle(deleteTarget)} {deleteTarget.user?.name || deleteTarget.name || 'this staff member'} and their account. Type <strong>DELETE</strong> to confirm.</p><input autoFocus aria-label="Type DELETE to confirm" value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} placeholder="Type DELETE" style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--border)', borderRadius: 8, marginBottom: 14 }}/><div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}><button type="button" className="btn btn-outline" onClick={() => setDeleteTarget(null)}>Cancel</button><button type="button" className="btn" disabled={deleteConfirmation !== 'DELETE'} onClick={confirmDelete} style={{ background: 'var(--danger)', color: '#fff' }}>Delete permanently</button></div></section></div></ModalPortal>}
 
       <section className="doctor-records-section">
-        <div className="doctor-directory-heading"><div><span className="doctor-admin-eyebrow">STAFF DIRECTORY</span><h2>Registered clinic staff <span>{doctors.length}</span></h2><p>Search profiles and manage staff access or availability.</p></div><div className="doctor-directory-filters"><label className="doctor-search"><Search size={17}/><input value={doctorQuery} onChange={(e) => setDoctorQuery(e.target.value)} type="search" placeholder="Search name, specialty, clinic" aria-label="Search clinic staff"/></label><select value={doctorStatus} onChange={(e) => setDoctorStatus(e.target.value)} aria-label="Filter by account status"><option>All</option><option>Active</option><option>Inactive</option></select></div></div>
+        <div className="doctor-directory-heading">
+          <div className="doctor-directory-copy"><span className="doctor-admin-eyebrow">STAFF DIRECTORY</span><h2>Clinic staff <span>{doctors.length} {doctors.length === 1 ? 'member' : 'members'}</span></h2><p>Search staff profiles and manage account access and availability.</p></div>
+          <div className="doctor-directory-filters">
+            <label className="doctor-search"><Search size={17}/><input value={doctorQuery} onChange={(e) => setDoctorQuery(e.target.value)} type="search" placeholder="Search name, specialty, clinic" aria-label="Search clinic staff"/></label>
+            <select value={doctorStatus} onChange={(e) => setDoctorStatus(e.target.value)} aria-label="Filter by account status"><option>All</option><option>Active</option><option>Inactive</option></select>
+            <button type="button" className="btn btn-primary" onClick={() => setCreateOpen((open) => !open)}><UserPlus size={16}/>{createOpen ? 'Cancel' : 'Add doctor'}</button>
+          </div>
+        </div>
+        {createOpen && (
+          <form onSubmit={createDoctor} className="doctor-edit-form" style={{ marginBottom: 18 }}>
+            <select aria-label="Staff title" required value={newDoctor.title} onChange={(e) => setNewDoctor({ ...newDoctor, title: e.target.value })} style={inputStyle}>{STAFF_TITLES.map((title) => <option key={title} value={title}>{title}</option>)}</select>
+            <input aria-label="Doctor name" required value={newDoctor.name} onChange={(e) => setNewDoctor({ ...newDoctor, name: e.target.value })} placeholder="Full name" style={inputStyle}/>
+            <input aria-label="Doctor email" type="email" required value={newDoctor.email} onChange={(e) => setNewDoctor({ ...newDoctor, email: e.target.value })} placeholder="Email" style={inputStyle}/>
+            <input aria-label="Doctor password" type="password" minLength={8} required value={newDoctor.password} onChange={(e) => setNewDoctor({ ...newDoctor, password: e.target.value })} placeholder="Temporary password" style={inputStyle}/>
+            <input aria-label="Specialization" required value={newDoctor.specialization} onChange={(e) => setNewDoctor({ ...newDoctor, specialization: e.target.value })} placeholder="Specialization" style={inputStyle}/>
+            <input aria-label="Qualification" value={newDoctor.qualification} onChange={(e) => setNewDoctor({ ...newDoctor, qualification: e.target.value })} placeholder="Qualification" style={inputStyle}/>
+            <input aria-label="Medical registration number" value={newDoctor.licenseNumber} onChange={(e) => setNewDoctor({ ...newDoctor, licenseNumber: e.target.value })} placeholder="Medical registration/license number" style={inputStyle}/>
+            <input aria-label="Years of experience" type="number" min="0" value={newDoctor.experienceYears} onChange={(e) => setNewDoctor({ ...newDoctor, experienceYears: e.target.value })} placeholder="Years of experience" style={inputStyle}/>
+            <input aria-label="Languages" value={newDoctor.languages} onChange={(e) => setNewDoctor({ ...newDoctor, languages: e.target.value })} placeholder="Languages (comma separated)" style={inputStyle}/>
+            <input aria-label="Phone" value={newDoctor.phone} onChange={(e) => setNewDoctor({ ...newDoctor, phone: e.target.value })} placeholder="Phone number" style={inputStyle}/>
+            <input aria-label="Room number" value={newDoctor.roomNumber} onChange={(e) => setNewDoctor({ ...newDoctor, roomNumber: e.target.value })} placeholder="Room number" style={inputStyle}/>
+            <select aria-label="Consultation type" value={newDoctor.consultationType} onChange={(e) => setNewDoctor({ ...newDoctor, consultationType: e.target.value })} style={inputStyle}><option>In-person</option><option>In-person and teleconsultation</option></select>
+            <input aria-label="Appointment duration" type="number" min="5" max="240" value={newDoctor.appointmentDurationMinutes} onChange={(e) => setNewDoctor({ ...newDoctor, appointmentDurationMinutes: e.target.value })} placeholder="Appointment duration in minutes" style={inputStyle}/>
+            <input aria-label="Maximum appointments per slot" type="number" min="1" max="20" value={newDoctor.maxAppointmentsPerSlot} onChange={(e) => setNewDoctor({ ...newDoctor, maxAppointmentsPerSlot: e.target.value })} placeholder="Maximum appointments per slot" style={inputStyle}/>
+            <input aria-label="Credentials verified date" type="date" value={newDoctor.credentialsVerifiedAt} onChange={(e) => setNewDoctor({ ...newDoctor, credentialsVerifiedAt: e.target.value })} style={inputStyle}/>
+            <input aria-label="Clinic join date" type="date" value={newDoctor.joinedAt} onChange={(e) => setNewDoctor({ ...newDoctor, joinedAt: e.target.value })} style={inputStyle}/>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={newDoctor.isPubliclyVisible} onChange={(e) => setNewDoctor({ ...newDoctor, isPubliclyVisible: e.target.checked })}/>Show publicly</label>
+            <input aria-label="Professional biography" value={newDoctor.bio} onChange={(e) => setNewDoctor({ ...newDoctor, bio: e.target.value })} placeholder="Professional biography" style={{ ...inputStyle, gridColumn: '1 / -1' }}/>
+            <div style={{ gridColumn: '1 / -1', color: 'var(--text-muted)' }}>Clinic: Atria Institute of Technology Campus Clinic</div>
+            <button type="submit" className="btn btn-primary" disabled={creating}><Save size={16}/>{creating ? 'Creating...' : 'Create doctor'}</button>
+          </form>
+        )}
         {visibleDoctors.length === 0 ? (
           <div className="clinic-admin-empty"><Stethoscope size={20}/><span>{doctors.length ? 'No staff match your search or filter.' : 'No clinic staff added yet.'}</span></div>
         ) : (
@@ -222,19 +263,33 @@ export default function ManageDoctors() {
                 <div className="doctor-record-details"><div><span>Clinic room</span><strong>{doc.roomNumber || 'Not set'}</strong></div><div><span>Clinic</span><strong>{doc.clinic?.name || 'Main clinic'}</strong></div><div><span>Email</span><strong>{doc.user?.email || doc.email || '—'}</strong></div></div>
                 <div className="doctor-record-availability"><h5>Available days</h5><div className="doctor-record-chips">{(doc.availableDays || []).length ? doc.availableDays.map((day) => <span key={day}>{day}</span>) : <small>No days configured</small>}</div><h5>Appointment slots</h5><div className="doctor-record-chips times">{(doc.timeSlots || []).length ? doc.timeSlots.map((slot) => <span key={slot}>{slot}</span>) : <small>No slots configured</small>}</div></div>
                 <div className="doctor-record-actions"><button type="button" onClick={() => handleToggleStatus(doc._id)} className={`btn doctor-action-button ${doc.isActive ? 'deactivate' : 'activate'}`}>{doc.isActive ? 'Deactivate' : 'Activate'}</button><button type="button" onClick={() => editingId === doc._id ? setEditingId(null) : startEdit(doc)} className="btn doctor-action-button edit"><Pencil size={14}/> Edit details</button><button type="button" onClick={() => { setDeleteTarget(doc); setDeleteConfirmation(''); }} className="btn doctor-action-button delete"><Trash2 size={14}/> Delete</button></div>
-                {editingId === doc._id && <form onSubmit={saveEdit} className="doctor-edit-form">
+                {editingId === doc._id && <ModalPortal><div className="doctor-edit-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditingId(null); }}><section className="doctor-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="doctor-edit-title" aria-describedby="doctor-edit-description">
+                  <header className="doctor-edit-modal-header"><div className="doctor-edit-modal-icon"><Pencil size={19}/></div><div><span>CLINIC STAFF PROFILE</span><h2 id="doctor-edit-title">Edit clinician details</h2><p id="doctor-edit-description">Update profile information, clinic hours, and booking availability.</p></div><button type="button" className="doctor-edit-close" aria-label="Close edit form" onClick={() => setEditingId(null)}><X size={19}/></button></header>
+                  <form onSubmit={saveEdit} className="doctor-edit-form doctor-edit-modal-form">
                   <select aria-label="Staff title" required value={editData.title} onChange={(e) => setEditData({ ...editData, title: e.target.value })} style={inputStyle}>{STAFF_TITLES.map((title) => <option key={title} value={title}>{title}</option>)}</select>
                   <input aria-label="Staff name" required value={editData.name} onChange={(e) => setEditData({ ...editData, name: e.target.value })} placeholder="Staff name" style={inputStyle}/>
                   <input aria-label="Doctor email" type="email" required value={editData.email} onChange={(e) => setEditData({ ...editData, email: e.target.value })} placeholder="Email" style={inputStyle}/>
                   <input aria-label="Specialization" required value={editData.specialization} onChange={(e) => setEditData({ ...editData, specialization: e.target.value })} placeholder="Specialization" style={inputStyle}/>
                   <input aria-label="Qualification" value={editData.qualification} onChange={(e) => setEditData({ ...editData, qualification: e.target.value })} placeholder="Qualification" style={inputStyle}/>
+                  <input aria-label="Medical registration number" value={editData.licenseNumber} onChange={(e) => setEditData({ ...editData, licenseNumber: e.target.value })} placeholder="Medical registration/license number" style={inputStyle}/>
+                  <label className="doctor-number-field"><span>Years of experience <small>Whole years in practice</small></span><input aria-label="Years of experience (years)" type="number" min="0" value={editData.experienceYears} onChange={(e) => setEditData({ ...editData, experienceYears: e.target.value })} style={inputStyle}/></label>
+                  <input aria-label="Languages" value={editData.languages} onChange={(e) => setEditData({ ...editData, languages: e.target.value })} placeholder="Languages (comma separated)" style={inputStyle}/>
+                  <input aria-label="Phone" value={editData.phone} onChange={(e) => setEditData({ ...editData, phone: e.target.value })} placeholder="Phone number" style={inputStyle}/>
                   <input aria-label="Room number" value={editData.roomNumber} onChange={(e) => setEditData({ ...editData, roomNumber: e.target.value })} placeholder="Room number" style={inputStyle}/>
-                  {clinics.length > 0 && <select aria-label="Clinic location" value={editData.clinicId || ''} onChange={(e) => setEditData({ ...editData, clinicId: e.target.value })} style={inputStyle}><option value="">Main clinic (unassigned)</option>{clinics.map((clinic) => <option key={clinic._id} value={clinic._id}>{clinic.name}</option>)}</select>}
-                  <div style={{ gridColumn: '1 / -1' }}><strong>Available days</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>{['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day) => <label key={day} style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><input type="checkbox" checked={editData.availableDays?.includes(day)} onChange={() => setEditData({ ...editData, availableDays: editData.availableDays.includes(day) ? editData.availableDays.filter((item) => item !== day) : [...editData.availableDays, day] })}/>{day}</label>)}</div></div>
-                  <div style={{ gridColumn: '1 / -1' }}><strong>Leave and clinic holidays</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>{(editData.unavailableDates || []).map((date) => <span key={date} className="doctor-record-chip">{date}<button type="button" aria-label={`Remove unavailable date ${date}`} onClick={() => setEditData({ ...editData, unavailableDates: editData.unavailableDates.filter((item) => item !== date) })}>×</button></span>)}</div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><input type="date" aria-label="Add unavailable date" value={newClosedDate} onChange={(e) => setNewClosedDate(e.target.value)} style={{ ...inputStyle, maxWidth: 220 }}/><button type="button" className="btn btn-outline" onClick={() => { if (newClosedDate && !editData.unavailableDates.includes(newClosedDate)) setEditData({ ...editData, unavailableDates: [...editData.unavailableDates, newClosedDate].sort() }); setNewClosedDate(''); }}>Block date</button></div></div>
-                  <div style={{ gridColumn: '1 / -1' }}><strong>Choose appointment slots</strong><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>{(editData.timeSlots || []).map((slot) => <span key={slot} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 999, background: 'var(--bg-main)' }}>{slot}<button type="button" aria-label={`Remove ${slot}`} onClick={() => setEditData({ ...editData, timeSlots: editData.timeSlots.filter((item) => item !== slot) })} style={{ border: 0, background: 'transparent', color: 'var(--danger)', cursor: 'pointer' }}>×</button></span>)}</div><select aria-label="Choose appointment slots" value="" onChange={(e) => { const slot = e.target.value; if (slot && !editData.timeSlots.includes(slot)) setEditData({ ...editData, timeSlots: [...editData.timeSlots, slot].sort((a,b)=>a.localeCompare(b)) }); }} style={{ ...inputStyle, maxWidth: 360 }}><option value="" disabled>Choose appointment slots</option>{ONE_HOUR_SLOTS.map((slot) => <option key={slot} value={slot} disabled={editData.timeSlots?.includes(slot)}>{slot}</option>)}</select></div>
-                  <button type="submit" className="btn btn-primary"><Save size={16}/> Save changes</button>
-                </form>}
+                  <select aria-label="Consultation type" value={editData.consultationType} onChange={(e) => setEditData({ ...editData, consultationType: e.target.value })} style={inputStyle}><option>In-person</option><option>In-person and teleconsultation</option></select>
+                  <label className="doctor-number-field"><span>Appointment duration <small>Minutes for each visit</small></span><input aria-label="Appointment duration (minutes)" type="number" min="5" max="240" value={editData.appointmentDurationMinutes} onChange={(e) => setEditData({ ...editData, appointmentDurationMinutes: e.target.value })} style={inputStyle}/></label>
+                  <label className="doctor-number-field"><span>Patients per time slot <small>Maximum bookings in one slot</small></span><input aria-label="Maximum appointments per slot (patients)" type="number" min="1" max="20" value={editData.maxAppointmentsPerSlot} onChange={(e) => setEditData({ ...editData, maxAppointmentsPerSlot: e.target.value })} style={inputStyle}/></label>
+                  <input aria-label="Credentials verified date" type="date" value={editData.credentialsVerifiedAt} onChange={(e) => setEditData({ ...editData, credentialsVerifiedAt: e.target.value })} style={inputStyle}/>
+                  <input aria-label="Clinic join date" type="date" value={editData.joinedAt} onChange={(e) => setEditData({ ...editData, joinedAt: e.target.value })} style={inputStyle}/>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={editData.isPubliclyVisible} onChange={(e) => setEditData({ ...editData, isPubliclyVisible: e.target.checked })}/>Show publicly</label>
+                  <input aria-label="Professional biography" value={editData.bio} onChange={(e) => setEditData({ ...editData, bio: e.target.value })} placeholder="Professional biography" style={{ ...inputStyle, gridColumn: '1 / -1' }}/>
+                  <div style={{ gridColumn: '1 / -1', color: 'var(--text-muted)' }}>Clinic: Atria Institute of Technology Campus Clinic</div>
+                  <div className="doctor-edit-section"><div className="doctor-edit-section-heading"><strong>Available days</strong><p>Select every day the clinician accepts appointments.</p></div><div className="doctor-edit-day-list">{['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day) => <label className="doctor-edit-day-toggle" key={day}><input type="checkbox" checked={editData.availableDays?.includes(day)} onChange={() => setEditData({ ...editData, availableDays: editData.availableDays.includes(day) ? editData.availableDays.filter((item) => item !== day) : [...editData.availableDays, day] })}/><span>{day}</span></label>)}</div></div>
+                  <div className="doctor-edit-section"><div className="doctor-edit-section-heading"><strong>Leave and clinic holidays</strong><p>Block dates when this clinician is unavailable.</p></div><div className="doctor-edit-date-list">{(editData.unavailableDates || []).length ? editData.unavailableDates.map((date) => <span key={date} className="doctor-record-chip">{date}<button type="button" aria-label={`Remove unavailable date ${date}`} onClick={() => setEditData({ ...editData, unavailableDates: editData.unavailableDates.filter((item) => item !== date) })}>×</button></span>) : <small className="doctor-edit-empty-note">No leave dates blocked.</small>}</div><div className="doctor-edit-date-actions"><label>Add an unavailable date<input type="date" aria-label="Add unavailable date" value={newClosedDate} onChange={(e) => setNewClosedDate(e.target.value)} style={{ ...inputStyle, maxWidth: 240 }}/></label><button type="button" className="btn btn-outline" disabled={!newClosedDate} onClick={() => { if (newClosedDate && !editData.unavailableDates.includes(newClosedDate)) setEditData({ ...editData, unavailableDates: [...editData.unavailableDates, newClosedDate].sort() }); setNewClosedDate(''); }}>Block date</button></div></div>
+                  <div className="doctor-edit-section"><div className="doctor-edit-section-heading doctor-edit-slot-heading"><div><strong>Appointment slots</strong><p>Add the one-hour times patients can book.</p></div><span>{editData.timeSlots?.length || 0} selected</span></div><div className="doctor-edit-slot-list">{(editData.timeSlots || []).length ? editData.timeSlots.map((slot) => <span key={slot} className="doctor-edit-slot-chip">{slot}<button type="button" aria-label={`Remove ${slot}`} onClick={() => setEditData({ ...editData, timeSlots: editData.timeSlots.filter((item) => item !== slot) })}>×</button></span>) : <small className="doctor-edit-empty-note">No appointment slots added yet.</small>}</div><label className="doctor-edit-slot-select">Add a time slot<select aria-label="Choose appointment slots" value="" onChange={(e) => { const slot = e.target.value; if (slot && !editData.timeSlots.includes(slot)) setEditData({ ...editData, timeSlots: [...editData.timeSlots, slot].sort((a,b)=>a.localeCompare(b)) }); }} style={{ ...inputStyle, maxWidth: 360 }}><option value="" disabled>Choose an available time</option>{ONE_HOUR_SLOTS.map((slot) => <option key={slot} value={slot} disabled={editData.timeSlots?.includes(slot)}>{slot}</option>)}</select></label></div>
+                  <div className="doctor-edit-modal-footer"><button type="button" className="btn btn-outline" onClick={() => setEditingId(null)}>Cancel</button><button type="submit" className="btn btn-primary"><Save size={16}/> Save changes</button></div>
+                  </form>
+                </section></div></ModalPortal>}
               </article>
             ))}
           </div>

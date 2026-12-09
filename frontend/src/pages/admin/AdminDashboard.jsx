@@ -284,7 +284,7 @@ export default function AdminDashboard() {
           </div>
           <div className="admin-dashboard-module-grid">
             <section className="card admin-dashboard-module admin-workload-card" aria-labelledby="admin-workload-title">
-              <div className="dashboard-module-heading"><div><h2 id="admin-workload-title"><Activity size={18}/> Doctor Workload &amp; Room Status</h2><p>Active clinicians and currently open bookings.</p></div><Link to="/admin/doctors" className="admin-module-link">Manage doctors</Link></div>
+              <div className="dashboard-module-heading"><div><h2 id="admin-workload-title"><Activity size={18}/> Doctor Workload &amp; Room Status</h2><p>Active clinicians and currently open bookings.</p></div></div>
               {dashboardError ? <p className="dashboard-inline-error" role="alert">{dashboardError}</p> : dashboardData.doctors.length ? (
                 <div className="admin-table-scroll"><table className="admin-workload-table">
                   <thead><tr><th>Doctor</th><th>Specialty / Room</th><th>Active bookings</th></tr></thead>

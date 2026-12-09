@@ -66,8 +66,14 @@
 .contact-form-feedback a { color: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 2px; }
 .contact-map-heading { display: flex; align-items: center; gap: .4rem; margin: 1.05rem 0 .55rem; color: #30475c; font-size: .77rem; font-weight: 700; }
 .contact-map-heading svg { color: var(--primary); }
-.contact-map-frame { overflow: hidden; height: 190px; border: 1px solid var(--border); border-radius: 11px; background: #edf3f6; }
-.contact-map-frame iframe { width: 100%; height: 100%; border: 0; }
+.contact-map-frame { position:relative;isolation:isolate;overflow:hidden;height:190px;border:1px solid var(--border);border-radius:11px;background:#edf3f6;overscroll-behavior:contain; }
+/* Keep pointer/touch gestures available to Google's embedded map. `touch-action: none`
+   on this wrapper prevents the iframe from receiving pinch gestures on touchscreens. */
+.contact-map-frame iframe { display:block;width:100%;height:100%;border:0;touch-action:auto; }
+.contact-map-zoom { position:absolute;z-index:2;top:10px;right:10px;display:grid;gap:5px;padding:4px;border:1px solid rgba(25,55,75,.12);border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 3px 12px rgba(20,45,65,.16); }
+.contact-map-zoom button { display:grid;width:34px;height:34px;place-items:center;border:0;border-radius:7px;background:#fff;color:#183448;cursor:pointer; }
+.contact-map-zoom button:hover:not(:disabled) { background:#eaf7f5;color:#087f78; }
+.contact-map-zoom button:disabled { color:#a8b4be;cursor:default; }
 .contact-map-link { display: inline-flex; align-items: center; gap: .25rem; margin-top: .4rem; color: var(--primary-dark); font-size: .72rem; font-weight: 650; }
 @media (max-width: 900px) {
   .contact-redesign-main { grid-template-columns: minmax(0,1fr) minmax(360px,1fr); gap: 1.5rem; }
@@ -142,3 +148,62 @@
 .contact-form-icon { background: #e9f4fa; color: #1679ad; }
 .contact-send-button { background: linear-gradient(100deg,#1679ad,#20aebc); }
 @media(max-width:760px) { .contact-redesign-hero-inner { padding: 2.5rem 1.1rem .7rem; }.contact-sticker-board { min-height: 140px; } }
+
+/* Atria campus context panel on the public Contact page. */
+.atria-campus-context { position:relative; display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:1.35rem 2rem; width:min(1180px,100%); margin:1.65rem auto 0; padding:clamp(1.2rem,2.5vw,2rem); overflow:hidden; border:1px solid #d9e8ed; border-radius:24px; background:radial-gradient(ellipse at 4% 0,rgba(113,216,191,.2),transparent 38%),linear-gradient(120deg,#fff 0%,#f5faff 55%,#eff9f7 100%); box-shadow:0 16px 40px rgba(28,67,86,.07); }
+.atria-campus-context::after { position:absolute; top:-125px; right:22%; width:230px; height:230px; border:1px solid rgba(22,121,173,.11); border-radius:50%; box-shadow:0 0 0 20px rgba(22,121,173,.025),0 0 0 45px rgba(22,121,173,.018); content:''; pointer-events:none; }
+.atria-campus-copy { position:relative; z-index:1; align-self:center; }
+.atria-campus-kicker { display:inline-flex; align-items:center; gap:.45rem; padding:.42rem .7rem; border:1px solid #d4e9ee; border-radius:999px; background:rgba(255,255,255,.8); color:#1679ad; font-size:.67rem; font-weight:800; letter-spacing:.09em; }
+.atria-campus-copy h2 { max-width:420px; margin:.85rem 0 .48rem; color:#173550; font-size:clamp(1.45rem,2.8vw,2.15rem); line-height:1.12; letter-spacing:-.045em; }
+.atria-campus-copy p { max-width:490px; color:#617a8d; font-size:.88rem; line-height:1.7; }
+.atria-campus-link { display:inline-flex; align-items:center; gap:.35rem; margin-top:.9rem; color:#087f86; font-size:.8rem; font-weight:750; text-decoration:none; }
+.atria-campus-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.atria-campus-facts { position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:center; gap:.65rem; }
+.atria-campus-facts article { min-width:0; min-height:150px; padding:1rem .9rem; border:1px solid rgba(218,232,236,.95); border-radius:17px; background:rgba(255,255,255,.82); box-shadow:0 6px 18px rgba(26,69,86,.045); }
+.atria-campus-facts article > span { display:grid; width:38px; height:38px; margin-bottom:.8rem; place-items:center; border:1px solid #d8eee9; border-radius:12px; background:#eaf8f5; color:#078d88; }
+.atria-campus-facts small { display:block; margin-bottom:.35rem; color:#738899; font-size:.59rem; font-weight:800; letter-spacing:.09em; }
+.atria-campus-facts strong { display:block; color:#24475b; font-size:.84rem; line-height:1.35; }
+.atria-campus-facts p { margin-top:.3rem; color:#728797; font-size:.71rem; line-height:1.5; }
+.atria-campus-note { display:flex; grid-column:1/-1; align-items:flex-start; gap:.5rem; padding:.7rem .8rem; border:1px solid #dcebf0; border-radius:12px; background:rgba(255,255,255,.58); color:#647c8d; font-size:.7rem; line-height:1.5; }
+.atria-campus-note svg { flex:0 0 auto; color:#1679ad; }
+:root[data-theme="dark"] .atria-campus-context { border-color:#344a5b; background:radial-gradient(ellipse at 4% 0,rgba(24,126,121,.16),transparent 38%),linear-gradient(120deg,#1b2a3a,#172635 55%,#1b303c); box-shadow:0 16px 40px rgba(0,0,0,.16); }
+:root[data-theme="dark"] .atria-campus-kicker,:root[data-theme="dark"] .atria-campus-facts article,:root[data-theme="dark"] .atria-campus-note { border-color:#344a5b; background:rgba(24,39,53,.8); }
+:root[data-theme="dark"] .atria-campus-copy h2,:root[data-theme="dark"] .atria-campus-facts strong { color:#e1eaf1; }
+:root[data-theme="dark"] .atria-campus-copy p,:root[data-theme="dark"] .atria-campus-facts p,:root[data-theme="dark"] .atria-campus-note { color:#a7b8c6; }
+:root[data-theme="dark"] .atria-campus-facts small { color:#91a5b4; }
+@media(max-width:850px) { .atria-campus-context { grid-template-columns:1fr; }.atria-campus-copy h2,.atria-campus-copy p { max-width:680px; } }
+@media(max-width:540px) { .atria-campus-context { width:calc(100% - 2rem); margin-top:1.1rem; padding:1rem; border-radius:18px; }.atria-campus-facts { grid-template-columns:1fr; }.atria-campus-facts article { display:grid; grid-template-columns:38px minmax(0,1fr); align-items:center; gap:.1rem .7rem; min-height:0; padding:.8rem; }.atria-campus-facts article > span { grid-row:1/4; margin:0; }.atria-campus-facts small { margin:0; }.atria-campus-note { grid-column:1; } }
+
+/* Practical campus visit guidance and emergency information. */
+.contact-visit-guide { width:min(1180px,100%); margin:0 auto; padding:0 1.5rem 2.3rem; }
+.contact-guide-heading { margin-bottom:1rem; }
+.contact-guide-heading > span { color:#1679ad; font-size:.66rem; font-weight:800; letter-spacing:.14em; }
+.contact-guide-heading h2 { margin:.3rem 0; color:#173550; font-size:clamp(1.35rem,2.6vw,1.85rem); letter-spacing:-.04em; }
+.contact-guide-heading p { color:#687f91; font-size:.82rem; }
+.contact-guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.contact-guide-card { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:start; gap:.8rem; min-height:130px; padding:1rem; border:1px solid #e0e9f1; border-radius:17px; background:linear-gradient(145deg,#fff,#f9fcff); box-shadow:0 7px 20px rgba(24,59,72,.045); }
+.contact-guide-icon { display:grid; width:42px; height:42px; place-items:center; border:1px solid transparent; border-radius:13px; }
+.contact-guide-icon.teal { border-color:#d3eee8; background:#eaf8f4; color:#078c82; }
+.contact-guide-icon.blue { border-color:#d9e9f4; background:#edf6fc; color:#2879a9; }
+.contact-guide-icon.violet { border-color:#e5e0f5; background:#f3f0fc; color:#7060af; }
+.contact-guide-icon.peach { border-color:#f5e3d5; background:#fff5ec; color:#c2713e; }
+.contact-guide-card h3 { margin:.08rem 0 .3rem; color:#24475b; font-size:.91rem; }
+.contact-guide-card p { color:#6b8191; font-size:.77rem; line-height:1.55; }
+.contact-guide-link { display:inline-flex; align-items:center; gap:.25rem; margin-top:.45rem; color:#087f86; font-size:.72rem; font-weight:700; text-decoration:none; }
+.contact-guide-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.contact-care-tags { display:flex; flex-wrap:wrap; gap:.38rem; margin-top:.55rem; }
+.contact-care-tags span { padding:.28rem .5rem; border:1px solid #dcebf0; border-radius:999px; background:#f3f9fb; color:#3f687b; font-size:.68rem; font-weight:650; }
+.contact-emergency-banner { display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:.85rem; width:min(1132px,calc(100% - 3rem)); margin:0 auto 2.2rem; padding:1rem 1.2rem; border:1px solid #f1d5d2; border-radius:18px; background:linear-gradient(105deg,#fff6f4,#fff 70%); box-shadow:0 8px 24px rgba(116,53,45,.06); }
+.contact-emergency-icon { display:grid; width:44px; height:44px; place-items:center; border:1px solid #f3d7d2; border-radius:14px; background:#fff0ed; color:#c4463d; }
+.contact-emergency-banner strong { color:#84382f; font-size:.9rem; }
+.contact-emergency-banner p { margin-top:.2rem; color:#785d5a; font-size:.76rem; line-height:1.5; }
+.contact-emergency-banner > a { display:inline-flex; align-items:center; gap:.35rem; padding:.65rem .85rem; border-radius:10px; background:#b83e36; color:#fff; font-size:.76rem; font-weight:750; text-decoration:none; white-space:nowrap; }
+.contact-emergency-banner > a:hover { background:#9f302a; }
+:root[data-theme="dark"] .contact-guide-heading h2,:root[data-theme="dark"] .contact-guide-card h3 { color:#e1eaf1; }
+:root[data-theme="dark"] .contact-guide-heading p,:root[data-theme="dark"] .contact-guide-card p { color:#a7b8c6; }
+:root[data-theme="dark"] .contact-guide-card { border-color:#344a5b; background:linear-gradient(145deg,#1b2a3a,#172635); }
+:root[data-theme="dark"] .contact-care-tags span { border-color:#344a5b; background:#223547; color:#c5d5df; }
+:root[data-theme="dark"] .contact-emergency-banner { border-color:#603f42; background:linear-gradient(105deg,#302326,#1d2937 75%); }
+:root[data-theme="dark"] .contact-emergency-banner strong { color:#ffb9ac; }
+:root[data-theme="dark"] .contact-emergency-banner p { color:#c4afb0; }
+@media(max-width:700px) { .contact-visit-guide { padding:0 1.1rem 1.6rem; }.contact-guide-grid { grid-template-columns:1fr; }.contact-emergency-banner { grid-template-columns:42px minmax(0,1fr); width:calc(100% - 2.2rem); padding:.85rem; }.contact-emergency-banner > a { grid-column:2; justify-self:start; } }

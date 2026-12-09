@@ -24,6 +24,60 @@ const doctorProfileSchema = new mongoose.Schema(
       default: 'MBBS',
       trim: true,
     },
+    licenseNumber: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    experienceYears: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    bio: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 2000,
+    },
+    languages: {
+      type: [String],
+      default: [],
+    },
+    consultationType: {
+      type: String,
+      enum: ['In-person', 'In-person and teleconsultation'],
+      default: 'In-person',
+    },
+    appointmentDurationMinutes: {
+      type: Number,
+      default: 60,
+      min: 5,
+      max: 240,
+    },
+    maxAppointmentsPerSlot: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 20,
+    },
+    phone: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    isPubliclyVisible: {
+      type: Boolean,
+      default: true,
+    },
+    credentialsVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+    joinedAt: {
+      type: Date,
+      default: Date.now,
+    },
     profilePicture: {
       type: String,
       default: '',

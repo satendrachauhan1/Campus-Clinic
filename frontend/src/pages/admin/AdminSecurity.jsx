@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { UserRoundCog, History, UserPlus, X } from 'lucide-react';
+import { UserRoundCog, History, UserPlus, X, Trash2 } from 'lucide-react';
 import axiosInstance from '../../api/axiosInstance';
 import FeedbackDialog from '../../components/FeedbackDialog';
 import AdminModuleHeader from '../../components/AdminModuleHeader';
 import { ShieldCheck } from 'lucide-react';
+import ModalPortal from '../../components/ModalPortal';
 
 const ACCOUNT_ROLES = [
   { value: 'doctor', label: 'Doctors' },
@@ -20,6 +21,10 @@ export default function AdminSecurity() {
   const [activeRole, setActiveRole] = useState('doctor');
   const [createAdminOpen, setCreateAdminOpen] = useState(false);
   const [target, setTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteStep, setDeleteStep] = useState('confirm');
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [adminForm, setAdminForm] = useState({ name: '', email: '', password: '' });
   const [dialog, setDialog] = useState({ open: false, type: 'success', title: '', message: '' });
 
@@ -63,6 +68,23 @@ export default function AdminSecurity() {
     } catch (err) {
       setDialog({ open: true, type: 'error', title: 'Could not create administrator', message: err.response?.data?.message || 'Please try again.' });
     }
+  };
+
+  const deleteAccount = async () => {
+    if (!deleteTarget || deleteConfirmation !== 'DELETE') return;
+    setDeleting(true);
+    try {
+      await axiosInstance.delete(`/admin/accounts/${deleteTarget._id}`, { data: { confirmation: deleteConfirmation } });
+      setAccounts((current) => current.filter((account) => account._id !== deleteTarget._id));
+      setDeleteTarget(null);
+      setDeleteConfirmation('');
+      setDialog({ open: true, type: 'success', title: 'Account deleted', message: `${deleteTarget.name}'s account was permanently deleted.` });
+      load();
+    } catch (err) {
+      setDeleteTarget(null);
+      setDeleteConfirmation('');
+      setDialog({ open: true, type: 'error', title: 'Could not delete account', message: err.response?.data?.message || 'Please try again.' });
+    } finally { setDeleting(false); }
   };
 
   const visibleAccounts = accounts.filter((user) =>
@@ -145,6 +167,7 @@ export default function AdminSecurity() {
                 <div className="admin-account-actions">
                   <span className={`badge ${user.isActive ? 'badge-approved' : 'badge-cancelled'}`}>{user.isActive ? 'Active' : user.approvalRequired ? 'Awaiting approval' : 'Disabled'}</span>
                   <button type="button" className="btn btn-outline" onClick={() => setTarget(user)}>{user.isActive ? 'Disable access' : user.approvalRequired ? 'Approve account' : 'Restore access'}</button>
+                  <button type="button" className="btn btn-outline admin-delete-account-button" onClick={() => { setDeleteTarget(user); setDeleteStep('confirm'); setDeleteConfirmation(''); }}><Trash2 size={15}/>Delete</button>
                 </div>
               </article>
             ))}
@@ -172,6 +195,7 @@ export default function AdminSecurity() {
       </section>
 
       {target && <FeedbackDialog open type="confirm" title={`${target.isActive ? 'Disable' : 'Restore'} account access?`} message={`${target.name} will ${target.isActive ? 'no longer be able to sign in' : 'be able to sign in again'}.`} confirmLabel={target.isActive ? 'Disable access' : 'Restore access'} onClose={() => setTarget(null)} onConfirm={toggle} />}
+      {deleteTarget && <ModalPortal><div className="feedback-backdrop"><section className="feedback-dialog error admin-delete-account-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-message"><button className="feedback-close" type="button" onClick={() => { setDeleteTarget(null); setDeleteConfirmation(''); setDeleteStep('confirm'); }} aria-label="Close delete confirmation"><X size={20}/></button><Trash2 className="feedback-icon" size={58}/>{deleteStep === 'confirm' ? <><h2 id="delete-account-title">Are you sure you want to delete this user?</h2><p id="delete-account-message">Delete <strong>{deleteTarget.name}</strong> ({deleteTarget.email})? You’ll be asked to confirm again before anything is removed.</p><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" onClick={() => { setDeleteTarget(null); setDeleteStep('confirm'); }}>No, keep user</button><button type="button" className="btn btn-danger" onClick={() => setDeleteStep('verify')}>Yes, continue</button></div></> : <><h2 id="delete-account-title">Confirm permanent deletion</h2><p id="delete-account-message">Accounts with appointment history are protected. Type <strong>DELETE</strong> to permanently remove this account.</p><input autoFocus aria-label="Type DELETE to confirm user deletion" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} placeholder="Type DELETE" autoComplete="off"/><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" disabled={deleting} onClick={() => { setDeleteTarget(null); setDeleteConfirmation(''); setDeleteStep('confirm'); }}>Cancel</button><button type="button" className="btn btn-danger" disabled={deleteConfirmation !== 'DELETE' || deleting} onClick={deleteAccount}>{deleting ? 'Deleting…' : 'Delete permanently'}</button></div></>}</section></div></ModalPortal>}
       <FeedbackDialog {...dialog} onClose={() => setDialog((current) => ({ ...current, open: false }))} />
     </div>
   );

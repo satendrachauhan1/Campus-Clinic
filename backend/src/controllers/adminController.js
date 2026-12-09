@@ -10,15 +10,29 @@ const { getClinicDate } = require('../utils/clinicTime');
 const { getPagination, paginationMeta } = require('../utils/pagination');
 const SlotReservation = require('../models/SlotReservation');
 const ResourceReservation = require('../models/ResourceReservation');
+const Waitlist = require('../models/Waitlist');
+const Notification = require('../models/Notification');
 
-const getClinics = async (req, res, next) => { try { const clinics = await Clinic.find({ isActive: true }).sort({ name: 1 }); res.json({ success: true, clinics }); } catch (error) { next(error); } };
-const createClinic = async (req, res, next) => { try { const { name, location, address, phone, whatsapp, email, hours, businessHours } = req.body; if (!name?.trim()) { res.status(400); throw new Error('Clinic name is required'); } const clinic = await Clinic.create({ name: name.trim(), location, address, phone, whatsapp, email, hours, businessHours }); await writeAuditLog(req, { action: 'clinic.created', entityType: 'Clinic', entityId: clinic._id, summary: `Clinic location created: ${clinic.name}` }); res.status(201).json({ success: true, clinic }); } catch (error) { next(error); } };
+const ATRIA_CLINIC = {
+  name: 'Atria Institute of Technology Campus Clinic',
+  location: 'Anand Nagar, Hebbal, Bengaluru',
+  address: 'Atria Institute of Technology, Anand Nagar, Hebbal, Bengaluru, Karnataka 560024',
+};
+
+const getAtriaClinic = async () => {
+  let clinic = await Clinic.findOne({ name: /^Atria Institute of Technology/i });
+  if (!clinic) clinic = await Clinic.create(ATRIA_CLINIC);
+  return clinic;
+};
+
+const getClinics = async (req, res, next) => { try { const atriaClinic = await getAtriaClinic(); await Clinic.updateMany({ _id: { $ne: atriaClinic._id } }, { isActive: false }); res.json({ success: true, clinics: [atriaClinic] }); } catch (error) { next(error); } };
 
 const updateClinic = async (req, res, next) => {
   try {
     const clinic = await Clinic.findById(req.params.id);
     if (!clinic) { res.status(404); throw new Error('Clinic not found'); }
-    for (const field of ['name', 'location', 'address', 'phone', 'whatsapp', 'email', 'hours']) {
+    clinic.name = ATRIA_CLINIC.name;
+    for (const field of ['location', 'address', 'phone', 'whatsapp', 'email', 'hours']) {
       if (req.body[field] !== undefined) clinic[field] = String(req.body[field]).trim();
     }
     if (req.body.businessHours !== undefined) {
@@ -143,7 +157,12 @@ const getAdminDashboardActivity = async (req, res, next) => {
 
 const createDoctor = async (req, res, next) => {
   try {
-    const { name, email, password, specialization, qualification, roomNumber, clinicId } = req.body;
+    const {
+      name, email, password, specialization, qualification, roomNumber,
+      licenseNumber, experienceYears, bio, languages, consultationType,
+      appointmentDurationMinutes, maxAppointmentsPerSlot, phone,
+      isPubliclyVisible, credentialsVerifiedAt, joinedAt,
+    } = req.body;
     const title = req.body.title || 'Dr.';
 
     if (!name || !email || !password || !specialization) {
@@ -168,6 +187,7 @@ const createDoctor = async (req, res, next) => {
       role: 'doctor',
     });
 
+    const atriaClinic = await getAtriaClinic();
     let doctorProfile;
     try {
       doctorProfile = await DoctorProfile.create({
@@ -176,7 +196,18 @@ const createDoctor = async (req, res, next) => {
         specialization,
         qualification: qualification || 'MBBS',
         roomNumber: roomNumber || 'Room 101',
-        clinic: clinicId || null,
+        clinic: atriaClinic._id,
+        licenseNumber: licenseNumber || '',
+        experienceYears: experienceYears ?? 0,
+        bio: bio || '',
+        languages: Array.isArray(languages) ? languages : [],
+        consultationType: consultationType || 'In-person',
+        appointmentDurationMinutes: appointmentDurationMinutes ?? 60,
+        maxAppointmentsPerSlot: maxAppointmentsPerSlot ?? 1,
+        phone: phone || '',
+        isPubliclyVisible: isPubliclyVisible !== false,
+        credentialsVerifiedAt: credentialsVerifiedAt || null,
+        joinedAt: joinedAt || undefined,
       });
     } catch (profileError) {
       await User.findByIdAndDelete(doctorUser._id);
@@ -254,7 +285,13 @@ const updateDoctor = async (req, res, next) => {
   try {
     const doctor = await DoctorProfile.findById(req.params.id).populate('user', 'name email');
     if (!doctor) { res.status(404); throw new Error('Doctor profile not found'); }
-    const { name, email, specialization, qualification, roomNumber, availableDays, timeSlots, unavailableDates, clinicId } = req.body;
+    const {
+      name, email, specialization, qualification, roomNumber, availableDays,
+      timeSlots, unavailableDates, licenseNumber, experienceYears, bio,
+      languages, consultationType, appointmentDurationMinutes,
+      maxAppointmentsPerSlot, phone, isPubliclyVisible,
+      credentialsVerifiedAt, joinedAt,
+    } = req.body;
     if (req.body.title !== undefined && !staffTitles.includes(req.body.title)) {
       res.status(400);
       throw new Error('Choose a valid staff title');
@@ -272,7 +309,19 @@ const updateDoctor = async (req, res, next) => {
     if (availableDays !== undefined) doctor.availableDays = availableDays;
     if (timeSlots !== undefined) doctor.timeSlots = normalizeTimeSlots(timeSlots);
     if (unavailableDates !== undefined) doctor.unavailableDates = unavailableDates;
-    if (clinicId !== undefined) doctor.clinic = clinicId || null;
+    if (licenseNumber !== undefined) doctor.licenseNumber = licenseNumber;
+    if (experienceYears !== undefined) doctor.experienceYears = experienceYears;
+    if (bio !== undefined) doctor.bio = bio;
+    if (languages !== undefined) doctor.languages = Array.isArray(languages) ? languages : [];
+    if (consultationType !== undefined) doctor.consultationType = consultationType;
+    if (appointmentDurationMinutes !== undefined) doctor.appointmentDurationMinutes = appointmentDurationMinutes;
+    if (maxAppointmentsPerSlot !== undefined) doctor.maxAppointmentsPerSlot = maxAppointmentsPerSlot;
+    if (phone !== undefined) doctor.phone = phone;
+    if (isPubliclyVisible !== undefined) doctor.isPubliclyVisible = isPubliclyVisible;
+    if (credentialsVerifiedAt !== undefined) doctor.credentialsVerifiedAt = credentialsVerifiedAt || null;
+    if (joinedAt !== undefined) doctor.joinedAt = joinedAt || null;
+    const atriaClinic = await getAtriaClinic();
+    doctor.clinic = atriaClinic._id;
     await doctor.user.save();
     await doctor.save();
     await writeAuditLog(req, { action: 'doctor.updated', entityType: 'DoctorProfile', entityId: doctor._id, summary: `Doctor profile updated: ${doctor.user.name}` });
@@ -413,6 +462,41 @@ const setManagedAccountStatus = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+const deleteManagedAccount = async (req, res, next) => {
+  try {
+    if (req.body.confirmation !== 'DELETE') { res.status(400); throw new Error('Type DELETE to confirm permanent account deletion'); }
+    const user = await User.findById(req.params.id);
+    if (!user) { res.status(404); throw new Error('Account not found'); }
+    if (user._id.equals(req.user._id)) { res.status(400); throw new Error('You cannot delete your own account'); }
+    if (user.role === 'admin' && user.isActive && await User.countDocuments({ role: 'admin', isActive: true }) <= 1) {
+      res.status(409); throw new Error('The last active administrator account cannot be deleted');
+    }
+
+    const doctorProfile = user.role === 'doctor' ? await DoctorProfile.findOne({ user: user._id }).select('_id') : null;
+    const appointmentHistory = user.role === 'doctor' && doctorProfile
+      ? await Appointment.exists({ doctor: doctorProfile._id })
+      : user.role === 'student'
+        ? await Appointment.exists({ student: user._id })
+        : null;
+    if (appointmentHistory) {
+      res.status(409); throw new Error('This account has appointment history and cannot be permanently deleted. Disable access instead to preserve clinic records.');
+    }
+
+    await writeAuditLog(req, { action: 'account.deleted', entityType: 'User', entityId: user._id, summary: `${user.role} account permanently deleted: ${user.email}` });
+    const cleanup = [
+      Notification.deleteMany({ user: user._id }),
+      Waitlist.deleteMany(user.role === 'doctor' && doctorProfile ? { doctor: doctorProfile._id } : { student: user._id }),
+      User.findByIdAndDelete(user._id),
+    ];
+    if (doctorProfile) {
+      cleanup.push(DoctorProfile.findByIdAndDelete(doctorProfile._id));
+      cleanup.push(SlotReservation.deleteMany({ doctor: doctorProfile._id }));
+    }
+    await Promise.all(cleanup);
+    res.json({ success: true, message: 'Account permanently deleted', deletedUserId: user._id });
+  } catch (error) { next(error); }
+};
+
 const createManagedAdmin = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
@@ -429,7 +513,6 @@ module.exports = {
   getAdminStats,
   getAdminDashboardActivity,
   getClinics,
-  createClinic,
   updateClinic,
   createDoctor,
   getAllDoctorsAdmin,
@@ -442,5 +525,6 @@ module.exports = {
   getAuditLogs,
   getManagedAccounts,
   setManagedAccountStatus,
+  deleteManagedAccount,
   createManagedAdmin,
 };
