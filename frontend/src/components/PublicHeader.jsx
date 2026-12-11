@@ -132,8 +132,7 @@ export default function PublicHeader() {
           <Link to="/register" className="public-site-cta">Register here <ArrowRight size={15}/></Link>
         </>}
       </div>
-    </header>
-    <nav className="public-mobile-dock" aria-label="Main navigation">
+      <nav className="public-mobile-dock" aria-label="Main navigation">
       {[
         { to: '/', label: 'Home', Icon: HomeIcon },
         { to: '/doctors', label: 'Doctors', Icon: Stethoscope },
@@ -147,7 +146,8 @@ export default function PublicHeader() {
       <button ref={mobileMoreButtonRef} type="button" className={moreOpen || ['/about', '/contact'].includes(location.pathname) ? 'active' : ''} aria-expanded={moreOpen} aria-controls="public-mobile-more" onClick={() => setMoreOpen((open) => !open)}>
         {moreOpen ? <X size={19} aria-hidden="true"/> : <MoreHorizontal size={19} aria-hidden="true"/>}<span>More</span>
       </button>
-    </nav>
+      </nav>
+    </header>
     {moreOpen && <>
       <button type="button" className="public-mobile-more-backdrop" aria-label="Close more menu" onClick={() => setMoreOpen(false)}/>
       <section ref={mobileMoreSheetRef} className="public-mobile-more-sheet" id="public-mobile-more" role="dialog" aria-modal="true" aria-labelledby="public-mobile-more-title">
