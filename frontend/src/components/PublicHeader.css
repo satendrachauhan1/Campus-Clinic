@@ -1,4 +1,7 @@
 .public-site-header { position: sticky; z-index: 80; top: 12px; display: flex; width: min(1320px,calc(100% - 40px)); min-height: 68px; align-items: center; gap: 1rem; margin: 12px auto 0; padding: 8px 10px 8px 18px; border: 1px solid rgba(223,232,238,.95); border-radius: 999px; background: rgba(255,255,255,.91); box-shadow: 0 10px 36px rgba(21,43,73,.07); backdrop-filter: blur(18px); animation: public-nav-enter .55s ease both; }
+.public-site-portal { display:inline-flex; min-height:42px; align-items:center; justify-content:center; padding:.55rem 1.05rem; border:1px solid #176e9e; border-radius:999px; background:linear-gradient(110deg,#176e9e,#117fae); color:#fff; font-size:.78rem; font-weight:750; text-decoration:none; }
+.public-register-mobile { display:none; }
+@media(min-width:881px) { .public-site-actions.is-authenticated > .public-site-login,.public-site-actions.is-authenticated > .public-site-cta { display:none; } }
 .public-site-brand { display: inline-flex; min-width: max-content; align-items: center; gap: .6rem; color: #142744; font-size: .95rem; font-weight: 550; letter-spacing: -.035em; }
 .public-site-brand strong { font-weight: 800; }
 .public-site-logo { display: block; width: 150px; height: auto; object-fit: contain; }
@@ -146,3 +149,88 @@
   .public-mobile-dock > a span,.public-mobile-dock > button span { font-size:.61rem; }
 }
 @media(prefers-reduced-motion:reduce) { .public-mobile-dock > a,.public-mobile-dock > button,.public-mobile-more-sheet { animation:none; transition:none; } }
+/* Mobile-first homepage additions and fixed five-item public navigation. Desktop remains unchanged. */
+.public-mobile-dock { display:none; }
+.public-register-mobile { display:none; }
+.clinic-mobile-highlights,.clinic-mobile-quick-access,.clinic-mobile-next-visit { display:none; }
+@media (max-width: 880px) {
+  html.has-public-mobile-nav body { padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px)); }
+  html.has-public-mobile-nav { scroll-padding-top:calc(92px + env(safe-area-inset-top, 0px)); }
+  .public-site-header { position:sticky; z-index:80; top:env(safe-area-inset-top, 0px); display:flex; width:calc(100% - 20px); min-height:62px; margin:calc(6px + env(safe-area-inset-top, 0px)) auto 0; padding:6px 8px 6px 11px; gap:8px; border-radius:20px; }
+  .public-site-brand { flex:1 1 auto; min-width:0; gap:7px; }
+  .public-site-logo { flex:0 0 auto; width:clamp(48px,14vw,62px); max-height:37px; }
+  .public-site-brand-copy { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:2px; padding-left:7px; border-left:1px solid #dce6ec; line-height:1.1; }
+  .public-site-brand-label { display:block; overflow:hidden; padding:0; border:0; color:#087f7b; font-size:clamp(.66rem,2.8vw,.84rem); font-weight:800; letter-spacing:-.025em; text-overflow:ellipsis; }
+  .public-site-brand-tagline { display:block; overflow:hidden; color:#718398; font-size:clamp(.48rem,2vw,.59rem); font-weight:600; white-space:nowrap; text-overflow:ellipsis; }
+  .public-site-menu-toggle,.public-site-navigation { display:none !important; }
+  .public-site-actions { display:flex; flex:0 0 auto; align-items:center; gap:4px; margin:0; }
+  .public-header-theme,.public-site-portal { display:none !important; }
+  .public-header-theme .theme-switch { gap:0; padding:2px; }
+  .public-header-theme button { width:27px; min-height:31px; padding:0; }
+  .public-header-theme button span { display:none; }
+  .public-site-actions > :not(.public-header-theme) { display:inline-flex !important; }
+  .public-site-login { min-height:34px; padding:0 7px; color:#29465a; font-size:.66rem; white-space:nowrap; }
+  .public-site-cta { min-height:34px; gap:3px; padding:0 8px; font-size:.64rem; white-space:nowrap; }
+  .public-site-cta svg { width:13px; }
+  .public-register-desktop { display:none; }
+  .public-register-mobile { display:inline; }
+  .public-mobile-dock { position:fixed; z-index:95; right:10px; bottom:calc(7px + env(safe-area-inset-bottom, 0px)); left:10px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; width:auto; margin:0; padding:5px; border:1px solid rgba(219,232,239,.96); border-radius:22px; background:rgba(255,255,255,.96); box-shadow:0 8px 28px rgba(26,58,78,.15); backdrop-filter:blur(18px); }
+  .public-mobile-dock > a { display:flex; min-width:0; min-height:51px; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:16px; color:#617488; text-decoration:none; transition:background .2s ease,color .2s ease,transform .2s ease; }
+  .public-mobile-dock > a:active { transform:scale(.95); }
+  .public-mobile-dock > a span { max-width:100%; overflow:hidden; font-size:clamp(.56rem,2.25vw,.67rem); font-weight:700; line-height:1; text-overflow:ellipsis; white-space:nowrap; }
+  .public-mobile-dock > a.active { background:linear-gradient(135deg,#dcf8f2,#d9f1f7); color:#07877f; box-shadow:inset 0 0 0 1px rgba(20,164,150,.08); }
+  .public-mobile-dock > a.active svg { stroke-width:2.35; }
+  :root[data-theme="dark"] .public-site-header { border-color:#304355; background:rgba(19,31,43,.96); }
+  :root[data-theme="dark"] .public-site-brand-copy { border-left-color:#3a5062; }
+  :root[data-theme="dark"] .public-site-brand-label { color:#71dfd2; }
+  :root[data-theme="dark"] .public-site-brand-tagline { color:#a5b6c5; }
+  :root[data-theme="dark"] .public-site-login { border-color:#3a4b5c; background:#1b2a3a; color:#d3dee7; }
+  :root[data-theme="dark"] .public-mobile-dock { border-color:#34495c; background:rgba(23,38,53,.97); }
+  :root[data-theme="dark"] .public-mobile-dock > a { color:#a7b8c7; }
+  :root[data-theme="dark"] .public-mobile-dock > a.active { background:#214e50; color:#a8f0e4; }
+  .clinic-mobile-highlights { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:4px 0 19px; }
+  .clinic-mobile-highlights article { display:flex; min-width:0; min-height:96px; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; padding:10px 9px; border:1px solid #e1efef; border-radius:17px; background:linear-gradient(150deg,#f1fbf8,#eef8fc); }
+  .clinic-mobile-highlights article>span { display:grid; width:29px; height:29px; place-items:center; margin-bottom:2px; border-radius:10px; background:#d9f4ec; color:#078d85; }
+  .clinic-mobile-highlights strong { color:#17344a; font-size:1rem; line-height:1; }
+  .clinic-mobile-highlights small { overflow:hidden; max-width:100%; color:#738899; font-size:.57rem; font-weight:650; white-space:nowrap; text-overflow:ellipsis; }
+  .clinic-mobile-section-title { margin:4px 0 11px; }
+  .clinic-mobile-section-title>span { color:#078d85; font-size:.59rem; font-weight:800; letter-spacing:.12em; }
+  .clinic-mobile-section-title h2 { margin:3px 0 0; color:#17344a; font-size:1.2rem; letter-spacing:-.035em; }
+  .clinic-mobile-quick-access { display:block; margin:21px 0; }
+  .clinic-mobile-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .clinic-mobile-quick-grid>a,.clinic-mobile-quick-grid>button { position:relative; display:grid; min-width:0; min-height:116px; grid-template-columns:38px minmax(0,1fr) 15px; grid-template-rows:auto auto; align-content:center; align-items:center; column-gap:8px; padding:13px 10px; border:1px solid #e0ecef; border-radius:17px; background:#fff; color:#203d50; text-align:left; text-decoration:none; cursor:pointer; }
+  .clinic-mobile-quick-grid>a>span,.clinic-mobile-quick-grid>button>span { display:grid; width:36px; height:36px; grid-column:1; grid-row:1 / span 2; place-items:center; border-radius:12px; background:#e1f7ef; color:#078d85; }
+  .clinic-mobile-quick-grid b { grid-column:2; grid-row:1; font-size:.72rem; line-height:1.2; }
+  .clinic-mobile-quick-grid small { grid-column:2; grid-row:2; margin-top:3px; color:#8294a3; font-size:.59rem; line-height:1.25; }
+  .clinic-mobile-quick-grid>a>svg,.clinic-mobile-quick-grid>button>svg { grid-column:3; grid-row:1 / span 2; color:#078d85; }
+  .clinic-mobile-next-visit { display:flex; align-items:center; gap:11px; margin:20px 0 30px; padding:14px; border:1px solid #ccebe3; border-radius:18px; background:linear-gradient(110deg,#e7f8f2,#eef7fc); }
+  .clinic-mobile-next-visit .clinic-mobile-visit-icon { display:grid; width:41px; height:41px; flex:none; place-items:center; border-radius:13px; background:#d4f2e8; color:#078d85; }
+  .clinic-mobile-next-visit>div { min-width:0; flex:1; }
+  .clinic-mobile-next-visit small,.clinic-mobile-next-visit strong,.clinic-mobile-next-visit p { display:block; }
+  .clinic-mobile-next-visit small { color:#648b86; font-size:.54rem; font-weight:800; letter-spacing:.1em; }
+  .clinic-mobile-next-visit strong { margin-top:3px; color:#1d3a4e; font-size:.8rem; }
+  .clinic-mobile-next-visit p { margin:3px 0 0; color:#708696; font-size:.64rem; line-height:1.35; }
+  .clinic-mobile-next-visit>a,.clinic-mobile-next-visit>button { display:inline-flex; min-height:36px; flex:none; align-items:center; gap:3px; padding:0 10px; border:0; border-radius:999px; background:#078f87; color:white; font:inherit; font-size:.64rem; font-weight:750; text-decoration:none; cursor:pointer; }
+  :root[data-theme="dark"] .clinic-mobile-highlights article,:root[data-theme="dark"] .clinic-mobile-quick-grid>a,:root[data-theme="dark"] .clinic-mobile-quick-grid>button { border-color:#34495c; background:#1b2a3a; }
+  :root[data-theme="dark"] .clinic-mobile-highlights strong,:root[data-theme="dark"] .clinic-mobile-section-title h2,:root[data-theme="dark"] .clinic-mobile-quick-grid b,:root[data-theme="dark"] .clinic-mobile-next-visit strong { color:#e2edf4; }
+  :root[data-theme="dark"] .clinic-mobile-highlights small,:root[data-theme="dark"] .clinic-mobile-quick-grid small,:root[data-theme="dark"] .clinic-mobile-next-visit p { color:#a5b6c5; }
+  :root[data-theme="dark"] .clinic-mobile-next-visit { border-color:#345951; background:linear-gradient(110deg,#1b3938,#1c3041); }
+}
+@media(max-width:420px) {
+  .clinic-mobile-highlights { gap:6px; }
+  .clinic-mobile-highlights article { min-height:88px; padding:8px 7px; }
+  .clinic-mobile-highlights small { font-size:.52rem; }
+  .clinic-mobile-quick-grid>a,.clinic-mobile-quick-grid>button { min-height:106px; padding-inline:8px; column-gap:6px; }
+  .public-mobile-dock { right:7px; left:7px; }
+}
+@media(max-width:360px) {
+  .public-site-brand { gap:5px; }
+  .public-site-logo { width:43px; }
+  .public-site-brand-copy { padding-left:5px; }
+  .public-site-brand-label { font-size:.62rem; }
+  .public-site-brand-tagline { font-size:.45rem; }
+  .public-site-actions { gap:2px; }
+  .public-site-login { padding-inline:5px; font-size:.61rem; }
+  .public-site-cta { padding-inline:6px; font-size:.59rem; }
+}
+@media(prefers-reduced-motion:reduce) { .public-mobile-dock > a,.clinic-mobile-quick-grid>a,.clinic-mobile-quick-grid>button { transition:none; } }

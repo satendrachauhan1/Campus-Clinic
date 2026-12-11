@@ -23,6 +23,8 @@ import {
   MessageCircle,
   Phone,
   Mail,
+  Pill,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ModalPortal from '../components/ModalPortal';
@@ -173,6 +175,27 @@ export default function Home() {
             </div>
             <div className="clinic-preview-note"><span><CheckCircle2 size={16}/></span><div><b>Care in one place</b><small>Book, prepare, and follow up</small></div></div>
           </div>
+        </section>
+
+        <section className="clinic-mobile-highlights" aria-label="Campus clinic at a glance">
+          <article><span><Stethoscope size={18}/></span><strong>{doctorsLoading ? '…' : doctors.length}</strong><small>Care team</small></article>
+          <article><span><Clock size={18}/></span><strong>{availabilityLoading ? '…' : availableDoctorCount}</strong><small>With openings</small></article>
+          <article><span><MapPin size={18}/></span><strong>{clinics.length}</strong><small>Clinic locations</small></article>
+          <article><span><BellRing size={18}/></span><strong>{announcements.length}</strong><small>Clinic updates</small></article>
+        </section>
+
+        <section className="clinic-mobile-quick-access" aria-labelledby="mobile-quick-access-title">
+          <div className="clinic-mobile-section-title"><span>CARE, MADE SIMPLE</span><h2 id="mobile-quick-access-title">What can we help with?</h2></div>
+          <div className="clinic-mobile-quick-grid">
+            <button type="button" onClick={() => user?.role === 'student' ? navigate('/student/book') : user ? navigate(`/${user.role}/dashboard`) : setShowBookingPrompt(true)}><span><CalendarCheck size={21}/></span><b>Book appointment</b><small>Choose a visit time</small><ArrowRight size={16}/></button>
+            <Link to="/doctors"><span><Stethoscope size={21}/></span><b>Meet doctors</b><small>Find your care team</small><ArrowRight size={16}/></Link>
+            <Link to="/pharmacy"><span><Pill size={21}/></span><b>Pharmacy services</b><small>Browse medicine guide</small><ArrowRight size={16}/></Link>
+            <Link to="/about"><span><Info size={21}/></span><b>Health information</b><small>Learn about the clinic</small><ArrowRight size={16}/></Link>
+          </div>
+        </section>
+
+        <section className="clinic-mobile-next-visit" aria-live="polite">
+          {user?.role === 'student' && appointmentLoading ? <><span className="clinic-mobile-visit-icon"><CalendarClock size={22}/></span><div><small>YOUR APPOINTMENTS</small><strong>Checking your next visit…</strong><p>Your appointment details will appear here.</p></div></> : user?.role === 'student' && nextAppointment ? <><span className="clinic-mobile-visit-icon"><CalendarClock size={22}/></span><div><small>UPCOMING APPOINTMENT</small><strong>{formatAppointmentDate(nextAppointment.appointmentDate)}</strong><p>{getStaffDisplayName(nextAppointment.doctor, 'Clinic clinician')} · {nextAppointment.timeSlot}</p></div><Link to="/student/history" aria-label="View appointment details"><ArrowRight size={18}/></Link></> : <><span className="clinic-mobile-visit-icon"><CalendarClock size={22}/></span><div><small>YOUR FIRST VISIT</small><strong>Ready when you are</strong><p>Book a campus clinic appointment in a few simple steps.</p></div><button type="button" onClick={() => user?.role === 'student' ? navigate('/student/book') : user ? navigate(`/${user.role}/dashboard`) : setShowBookingPrompt(true)}>Book <ArrowRight size={15}/></button></>}
         </section>
 
         <div className="clinic-quick-strip" aria-label="Clinic shortcuts"><Link to="/doctors"><span><Stethoscope size={18}/></span><b>{doctorsLoading ? 'Meet the doctors' : `${doctors.length} clinicians`}</b><small>Find your care team</small><ArrowRight size={15}/></Link><Link to="/contact"><span><MapPin size={18}/></span><b>Clinic information</b><small>Hours and locations</small><ArrowRight size={15}/></Link><button type="button" onClick={() => user?.role === 'student' ? navigate('/student/book') : user ? navigate(`/${user.role}/dashboard`) : setShowBookingPrompt(true)}><span><CalendarCheck size={18}/></span><b>{user ? (user.role === 'student' ? 'Book appointment' : 'My clinic portal') : 'Book a visit'}</b><small>{user ? (user.role === 'student' ? 'Choose a clinician and time' : 'See your next steps') : 'Start with your account'}</small><ArrowRight size={15}/></button></div>
