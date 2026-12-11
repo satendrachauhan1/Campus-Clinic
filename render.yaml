@@ -18,3 +18,15 @@ services:
         generateValue: true
       - key: CLIENT_URL
         sync: false
+      - key: EMAIL_ENABLED
+        value: "true"
+      - key: EMAIL_PROVIDER
+        value: gmail-api
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false

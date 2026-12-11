@@ -5,12 +5,13 @@ const startReminderJob = require('./src/jobs/reminderCron');
 const migrateLegacyClinic = require('./src/utils/migrateLegacyClinic');
 const syncPublicClinicContact = require('./src/utils/syncPublicClinicContact');
 const { syncMedicineCatalog } = require('./src/utils/syncMedicineCatalog');
-const { emailConfigured, verifyEmailTransport } = require('./src/utils/sendEmail');
+const { emailConfigured, getEmailConfigurationStatus, verifyEmailTransport } = require('./src/utils/sendEmail');
 
 const PORT = process.env.PORT || 5000;
 
 if (!emailConfigured()) {
-  console.warn('Email notifications are disabled: set EMAIL_ENABLED=true and configure SMTP_USER and SMTP_PASS in backend/.env.');
+  const emailStatus = getEmailConfigurationStatus();
+  console.warn(`Email notifications are disabled or misconfigured (enabled=${emailStatus.enabled}, provider=${emailStatus.provider}, configured=${emailStatus.configured}).`);
 }
 
 connectDB().then(() => {

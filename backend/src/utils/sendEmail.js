@@ -11,7 +11,6 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const emailProvider = () => (process.env.EMAIL_PROVIDER || 'smtp').trim().toLowerCase();
 const gmailApiConfigured = () => Boolean(
   process.env.GMAIL_CLIENT_ID?.trim() &&
   process.env.GMAIL_CLIENT_SECRET?.trim() &&
@@ -19,8 +18,16 @@ const gmailApiConfigured = () => Boolean(
   (process.env.GMAIL_SENDER_EMAIL || process.env.SMTP_USER)?.trim()
 );
 
+// Prefer Gmail API automatically when its credentials are present. This avoids
+// silently falling back to SMTP on hosts (such as Render Free) that block SMTP.
+const emailProvider = () => {
+  const configuredProvider = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (configuredProvider) return configuredProvider;
+  return gmailApiConfigured() ? 'gmail-api' : 'smtp';
+};
+
 const emailConfigured = () => {
-  if (process.env.EMAIL_ENABLED !== 'true') return false;
+  if (process.env.EMAIL_ENABLED?.trim().toLowerCase() !== 'true') return false;
   if (emailProvider() === 'gmail-api') return gmailApiConfigured();
   return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
 };
@@ -98,6 +105,12 @@ const verifyEmailTransport = async () => {
     return false;
   }
 };
+
+const getEmailConfigurationStatus = () => ({
+  enabled: process.env.EMAIL_ENABLED?.trim().toLowerCase() === 'true',
+  provider: emailProvider(),
+  configured: emailConfigured(),
+});
 
 const sendEmail = async ({ to, subject, html }) => {
   try {
@@ -206,6 +219,7 @@ const buildDoctorAppointmentEmail = ({
 module.exports = {
   sendEmail,
   emailConfigured,
+  getEmailConfigurationStatus,
   verifyEmailTransport,
   buildAppointmentEmail,
   buildDoctorAppointmentEmail,
