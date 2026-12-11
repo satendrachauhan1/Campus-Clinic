@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   LayoutDashboard,
@@ -174,7 +175,7 @@ export default function DashboardLayout({ role = 'student' }) {
         </main>
       </div>
 
-      <nav className="mobile-bottom-dock" aria-label="Portal navigation">
+      {typeof document !== 'undefined' && createPortal(<nav className="mobile-bottom-dock" aria-label={`${role} portal navigation`}>
         {mobileDockItems.map((item) => {
           const Icon = item.icon;
           const active = isMobileDockItemActive(item.path, location);
@@ -244,7 +245,7 @@ export default function DashboardLayout({ role = 'student' }) {
             )}
           </>
         )}
-      </nav>
+      </nav>, document.body)}
     </div>
   );
 }

@@ -461,21 +461,21 @@
   .dashboard-wrapper .page-content { padding: .9rem 0 calc(92px + env(safe-area-inset-bottom, 0px)); }
 
   .mobile-bottom-dock {
-    position: fixed;
-    z-index: 50;
-    right: 72px;
+    position: fixed !important;
+    z-index: 110;
+    right: 10px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    left: 12px;
+    left: 10px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: auto;
-    max-width: 440px;
+    max-width: none;
     align-items: center;
     justify-content: stretch;
     gap: 4px;
     padding: 6px;
-    border: 1px solid rgba(220,232,241,.95);
-    border-radius: 999px;
+    border: 1px solid rgba(220,232,241,.96);
+    border-radius: 22px;
     background: rgba(255,255,255,.96);
     box-shadow: 0 12px 32px rgba(20,53,87,.16), 0 2px 8px rgba(20,53,87,.08);
     backdrop-filter: blur(18px);
@@ -507,7 +507,7 @@
     color: var(--portal-accent);
   }
   .mobile-dock-link.active svg { stroke-width: 2.25; }
-  .mobile-dock-label { max-width:100%; overflow:hidden; font-size:.61rem; font-weight:650; line-height:1; text-overflow:ellipsis; white-space:nowrap; }
+  .mobile-dock-label { max-width:100%; overflow:hidden; font-size:.68rem; font-weight:700; line-height:1; text-overflow:ellipsis; white-space:nowrap; }
   .mobile-dock-avatar {
     display: grid;
     width: 24px;
@@ -539,14 +539,14 @@
   }
 }
 
-:root[data-theme="dark"] .dashboard-wrapper .mobile-bottom-dock { border-color:#34485a; background:rgba(20,32,44,.96); box-shadow:0 12px 32px rgba(0,0,0,.28); }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-link,:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-profile { color:#a7b8c7; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-link.active,:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-profile.active { background:color-mix(in srgb,var(--portal-accent) 26%,#172635); color:#b6e7f1; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-avatar { border-color:#42586a; background:#23384a; color:#d7e7ef; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-notification-dot { border-color:#14202c; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow { border-color:#34485a; background:#172635; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow a,:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow button { color:#e0eaf1; }
-:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow a.active,:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow a:hover,:root[data-theme="dark"] .dashboard-wrapper .mobile-dock-overflow button:hover { background:#243c4c; color:#b6e7f1; }
+:root[data-theme="dark"] .mobile-bottom-dock { border-color:#34485a; background:rgba(20,32,44,.97); box-shadow:0 12px 32px rgba(0,0,0,.28); }
+:root[data-theme="dark"] .mobile-dock-link,:root[data-theme="dark"] .mobile-dock-profile { color:#a7b8c7; }
+:root[data-theme="dark"] .mobile-dock-link.active,:root[data-theme="dark"] .mobile-dock-profile.active { background:color-mix(in srgb,var(--portal-accent) 26%,#172635); color:#b6e7f1; }
+:root[data-theme="dark"] .mobile-dock-avatar { border-color:#42586a; background:#23384a; color:#d7e7ef; }
+:root[data-theme="dark"] .mobile-dock-notification-dot { border-color:#14202c; }
+:root[data-theme="dark"] .mobile-dock-overflow { border-color:#34485a; background:#172635; }
+:root[data-theme="dark"] .mobile-dock-overflow a,:root[data-theme="dark"] .mobile-dock-overflow button { color:#e0eaf1; }
+:root[data-theme="dark"] .mobile-dock-overflow a.active,:root[data-theme="dark"] .mobile-dock-overflow a:hover,:root[data-theme="dark"] .mobile-dock-overflow button:hover { background:#243c4c; color:#b6e7f1; }
 @media(max-width:600px) {
   .dashboard-wrapper .main-area { padding-top:112px; }
   .dashboard-wrapper .topbar { top:calc(7px + env(safe-area-inset-top,0px)); right:.6rem; left:.6rem; }
@@ -558,7 +558,7 @@
 }
 
 @media (max-width: 380px) {
-  .mobile-bottom-dock { right: 68px; left: 8px; gap: 2px; padding: 5px; }
+  .mobile-bottom-dock { right: 7px; left: 7px; gap: 2px; padding: 5px; }
   .mobile-dock-link,.mobile-dock-profile { height: 50px; }
   .mobile-dock-label { font-size:.57rem; }
 }
