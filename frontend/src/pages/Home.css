@@ -1447,6 +1447,28 @@
 @media(max-width:620px) { .home-medicine-toolbar { align-items:flex-start; flex-direction:column; }.home-medicine-grid,.home-pharmacy-preview .home-medicine-grid { grid-template-columns:1fr; gap:.65rem; }.home-medicine-card { display:grid; grid-template-columns:92px minmax(0,1fr); }.home-medicine-art { height:100%; min-height:110px; }.home-medicine-copy { min-height:0; padding:.7rem; }.home-medicine-pagination { gap:.55rem; }.home-medicine-pagination .btn { padding-inline:.5rem; } }
 @media(prefers-reduced-motion:reduce) { .home-medicine-card,.pharmacy-loader { animation:none; transition:none; } }
 
+/* Keep public content visible on phones even when scroll reveal observers miss a route transition. */
+@media(max-width:880px) {
+  .scroll-motion-root.has-scroll-motion .scroll-reveal:not(.is-visible),
+  .scroll-motion-root.has-scroll-motion .scroll-word-reveal:not(.is-visible) .scroll-motion-word { opacity:1!important; transform:none!important; filter:none!important; animation:none!important; transition:none!important; }
+  .clinic-landing { display:flex; flex-direction:column; }
+  .clinic-landing > * { order:20; }
+  .clinic-landing > .clinic-hero { order:1; }
+  .clinic-landing > .home-medicine-library { order:2; }
+  .clinic-landing > .clinic-mobile-highlights { order:3; }
+  .clinic-landing > .clinic-mobile-quick-access { order:4; }
+  .clinic-landing > .clinic-mobile-next-visit { order:5; }
+  .clinic-landing > .clinic-quick-strip { order:6; }
+  .clinic-landing > .clinic-announcements { order:7; }
+  .clinic-landing > .clinic-steps-section { order:8; }
+  .clinic-landing > .clinic-care-section { order:9; }
+  .clinic-landing > .health-topics-section { order:10; }
+  .clinic-landing > .clinic-pharmacy-callout { order:11; margin:12px 0 0; }
+  .clinic-landing > .clinic-support-section { order:12; }
+  .clinic-landing > .clinic-emergency-note { order:13; }
+  .clinic-landing > .clinic-next-visit { display:none; }
+}
+
 /* Keep the home clinician cards readable at every viewport width and avoid cropping faces. */
 .clinic-care-section .doctors-card-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
