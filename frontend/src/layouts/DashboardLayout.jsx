@@ -14,7 +14,7 @@ import {
   Bell,
   Megaphone,
   Package,
-  Search,
+  MoreHorizontal,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './DashboardLayout.css';
@@ -46,29 +46,27 @@ const MENU_BY_ROLE = {
 };
 
 function getMobileDockItems(role, navItems) {
-  const profileItem = navItems.find((item) => item.path.endsWith('/profile'));
-  const moduleItems = navItems.filter((item) => item !== profileItem);
-
   if (role === 'student') {
     return [
-      { ...moduleItems[0], label: 'Home' },
-      ...moduleItems.slice(1),
-      { label: 'Doctors', path: '/student/book#doctors', icon: Stethoscope },
-      profileItem,
-    ].filter(Boolean);
+      { ...navItems.find((item) => item.path === '/student/dashboard'), label: 'Home' },
+      { ...navItems.find((item) => item.path === '/student/book'), label: 'Book' },
+      { ...navItems.find((item) => item.path === '/student/history'), label: 'Visits' },
+    ].filter((item) => item.path);
   }
 
   if (role === 'doctor') {
     return [
       navItems.find((item) => item.path === '/doctor/dashboard'),
       navItems.find((item) => item.path === '/doctor/availability'),
-      { label: 'Queue', path: '/doctor/dashboard#queue', icon: ClipboardList },
-      { label: 'Appointments', path: '/doctor/appointments#search', icon: Search },
-      profileItem,
+      navItems.find((item) => item.path === '/doctor/appointments'),
     ].filter(Boolean);
   }
 
-  return [...moduleItems, profileItem].filter(Boolean);
+  return [
+    { ...navItems.find((item) => item.path === '/admin/dashboard'), label: 'Overview' },
+    { ...navItems.find((item) => item.path === '/admin/doctors'), label: 'Doctors' },
+    { ...navItems.find((item) => item.path === '/admin/appointments'), label: 'Appointments' },
+  ].filter((item) => item.path);
 }
 
 function isMobileDockItemActive(path, location) {
@@ -81,12 +79,16 @@ function isMobileDockItemActive(path, location) {
 export default function DashboardLayout({ role = 'student' }) {
   const [notifications, setNotifications] = useState([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const navItems = MENU_BY_ROLE[role] || [];
   const mobileDockItems = getMobileDockItems(role, navItems);
   const profileItem = navItems.find((item) => item.path.endsWith('/profile'));
+  const mobileOverflowItems = role === 'admin'
+    ? navItems.filter((item) => !mobileDockItems.some((visibleItem) => visibleItem.path === item.path))
+    : [];
   const currentPage = [...navItems].reverse().find((item) => location.pathname.startsWith(item.path))?.label || `${role} portal`;
   const unreadNotificationCount = notifications.filter((item) => !item.readAt).length;
 
@@ -148,7 +150,7 @@ export default function DashboardLayout({ role = 'student' }) {
             <div className="topbar-user-name"><span className="topbar-avatar">{(user?.name || 'C').trim().charAt(0).toUpperCase()}</span><strong>{user?.name || 'Campus Healthcare Portal'}</strong></div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative' }}>
+          <div className="topbar-actions">
             <ThemeSwitch className="topbar-theme-switch" />
             <button type="button" className="notification-trigger" aria-label={`Notifications, ${unreadNotificationCount} unread`} onClick={() => setNotificationsOpen(!notificationsOpen)}>
               <Bell size={19} />{unreadNotificationCount > 0 && <span className="notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
@@ -173,7 +175,7 @@ export default function DashboardLayout({ role = 'student' }) {
       </div>
 
       <nav className="mobile-bottom-dock" aria-label="Portal navigation">
-        {mobileDockItems.filter((item) => item !== profileItem).map((item) => {
+        {mobileDockItems.map((item) => {
           const Icon = item.icon;
           const active = isMobileDockItemActive(item.path, location);
           return (
@@ -187,10 +189,11 @@ export default function DashboardLayout({ role = 'student' }) {
               title={item.label}
             >
               <Icon size={20} aria-hidden="true" />
+              <span className="mobile-dock-label">{item.label}</span>
             </Link>
           );
         })}
-        {profileItem && (() => {
+        {role !== 'admin' && profileItem && (() => {
           const Icon = profileItem.icon;
           const active = location.pathname === profileItem.path;
           const initials = (user?.name || 'C').trim().charAt(0).toUpperCase();
@@ -203,11 +206,44 @@ export default function DashboardLayout({ role = 'student' }) {
               aria-current={active ? 'page' : undefined}
               title={profileItem.label}
             >
-              <span>{user?.name ? initials : <Icon size={19} aria-hidden="true" />}</span>
+              <span className="mobile-dock-avatar">{user?.name ? initials : <Icon size={18} aria-hidden="true" />}</span>
+              <span className="mobile-dock-label">Profile</span>
               {unreadNotificationCount > 0 && <i className="mobile-dock-notification-dot" aria-hidden="true" />}
             </Link>
           );
         })()}
+        {role === 'admin' && (
+          <>
+            <button
+              type="button"
+              className={`mobile-dock-link mobile-dock-more ${mobileMoreOpen ? 'active' : ''}`}
+              aria-expanded={mobileMoreOpen}
+              aria-controls="mobile-admin-more-menu"
+              onClick={() => setMobileMoreOpen((open) => !open)}
+            >
+              <MoreHorizontal size={20} aria-hidden="true" />
+              <span className="mobile-dock-label">More</span>
+            </button>
+            {mobileMoreOpen && (
+              <div className="mobile-dock-overflow" id="mobile-admin-more-menu">
+                {mobileOverflowItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isMobileDockItemActive(item.path, location);
+                  return (
+                    <Link key={item.path} to={item.path} className={active ? 'active' : ''} onClick={() => setMobileMoreOpen(false)}>
+                      <Icon size={17} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+                <button type="button" onClick={() => { setMobileMoreOpen(false); handleLogout(); }}>
+                  <LogOut size={17} aria-hidden="true" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </nav>
     </div>
   );

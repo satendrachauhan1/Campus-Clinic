@@ -18,7 +18,7 @@ The application does not seed users or appointments automatically. The startup s
 2. Set `MONGO_URI` to the Atlas URI. Keep this value in Render's environment settings only.
 3. After Vercel deploys the frontend, set `CLIENT_URL` to the exact Vercel site origin (for example, `https://campus-clinic.vercel.app`). Multiple origins can be comma-separated.
 4. Wait for the service health check at `/api/health` to pass. Copy the Render service URL.
-5. Add any optional production mail settings (`EMAIL_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM`) in Render. Do not put secrets in source control.
+5. On Render Free, use Gmail API email over HTTPS: set `EMAIL_ENABLED=true`, `EMAIL_PROVIDER=gmail-api`, `GMAIL_SENDER_EMAIL`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, and `GMAIL_REFRESH_TOKEN`. The OAuth refresh token must include the `https://www.googleapis.com/auth/gmail.send` scope. Store credentials only in Render environment settings, never in source control. SMTP remains available for hosts that allow outbound SMTP on ports 465/587; Render Free blocks those ports.
 
 ## 3. Deploy the frontend on Vercel
 

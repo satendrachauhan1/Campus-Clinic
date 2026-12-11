@@ -11,21 +11,90 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const emailConfigured = () =>
-  process.env.EMAIL_ENABLED === 'true' &&
-  Boolean(
-    process.env.SMTP_USER?.trim() &&
-    process.env.SMTP_PASS?.trim()
-  );
+const emailProvider = () => (process.env.EMAIL_PROVIDER || 'smtp').trim().toLowerCase();
+const gmailApiConfigured = () => Boolean(
+  process.env.GMAIL_CLIENT_ID?.trim() &&
+  process.env.GMAIL_CLIENT_SECRET?.trim() &&
+  process.env.GMAIL_REFRESH_TOKEN?.trim() &&
+  (process.env.GMAIL_SENDER_EMAIL || process.env.SMTP_USER)?.trim()
+);
+
+const emailConfigured = () => {
+  if (process.env.EMAIL_ENABLED !== 'true') return false;
+  if (emailProvider() === 'gmail-api') return gmailApiConfigured();
+  return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+};
+
+let gmailAccessToken;
+let gmailAccessTokenExpiresAt = 0;
+
+const getGmailAccessToken = async () => {
+  if (gmailAccessToken && Date.now() < gmailAccessTokenExpiresAt - 60_000) return gmailAccessToken;
+
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: process.env.GMAIL_CLIENT_ID,
+      client_secret: process.env.GMAIL_CLIENT_SECRET,
+      refresh_token: process.env.GMAIL_REFRESH_TOKEN,
+      grant_type: 'refresh_token',
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const tokenData = await response.json().catch(() => ({}));
+  if (!response.ok || !tokenData.access_token) {
+    throw new Error(`Google OAuth token request failed (${response.status}): ${tokenData.error_description || tokenData.error || 'No access token returned'}`);
+  }
+
+  gmailAccessToken = tokenData.access_token;
+  gmailAccessTokenExpiresAt = Date.now() + Number(tokenData.expires_in || 3600) * 1000;
+  return gmailAccessToken;
+};
+
+const sendViaGmailApi = async ({ to, subject, html }) => {
+  const sender = process.env.GMAIL_SENDER_EMAIL || process.env.SMTP_USER;
+  const from = process.env.EMAIL_FROM || `"Campus Clinic Appointments" <${sender}>`;
+  const safeHeader = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
+  const mimeMessage = [
+    `From: ${safeHeader(from)}`,
+    `To: ${safeHeader(to)}`,
+    `Subject: ${safeHeader(subject)}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(String(html ?? ''), 'utf8').toString('base64'),
+  ].join('\r\n');
+  const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${await getGmailAccessToken()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ raw: Buffer.from(mimeMessage, 'utf8').toString('base64url') }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.id) {
+    throw new Error(`Gmail API send failed (${response.status}): ${result.error?.message || 'No message ID returned'}`);
+  }
+  return result.id;
+};
 
 const verifyEmailTransport = async () => {
   if (!emailConfigured()) return false;
   try {
+    if (emailProvider() === 'gmail-api') {
+      await getGmailAccessToken();
+      console.info('Gmail API OAuth connection verified.');
+      return true;
+    }
     await transporter.verify();
     console.info('SMTP connection verified.');
     return true;
   } catch (error) {
-    console.error('SMTP connection verification failed:', error.code || error.message);
+    console.error(`${emailProvider()} connection verification failed:`, error.code || error.message);
     return false;
   }
 };
@@ -34,24 +103,24 @@ const sendEmail = async ({ to, subject, html }) => {
   try {
     if (!emailConfigured()) {
       console.warn(
-        `Email skipped for ${to || 'unknown recipient'}: SMTP email is not configured or disabled.`
+        `Email skipped for ${to || 'unknown recipient'}: email delivery is disabled or its provider is not configured.`
       );
       return false;
     }
 
-    const info = await transporter.sendMail({
-      from:
-        process.env.EMAIL_FROM ||
-        `"Campus Clinic Appointments" <${process.env.SMTP_USER}>`,
-      to,
-      subject,
-      html,
-    });
+    const messageId = emailProvider() === 'gmail-api'
+      ? await sendViaGmailApi({ to, subject, html })
+      : (await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `"Campus Clinic Appointments" <${process.env.SMTP_USER}>`,
+        to,
+        subject,
+        html,
+      })).messageId;
 
-    console.log(`Email sent to ${to}: ${info.messageId}`);
+    console.log(`Email sent via ${emailProvider()}: ${messageId}`);
     return true;
   } catch (error) {
-    console.error(`Email delivery failed to ${to}:`, error.message);
+    console.error(`Email delivery failed via ${emailProvider()}:`, error.message);
     return false;
   }
 };
