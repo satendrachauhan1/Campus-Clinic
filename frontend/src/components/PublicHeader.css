@@ -141,8 +141,9 @@
 }
 @keyframes public-sheet-up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 @media(max-width:380px) {
-  .public-mobile-dock { right:8px; left:8px; }
+  .public-mobile-dock { right:68px; left:8px; }
   .public-mobile-dock > a,.public-mobile-dock > button { min-height:49px; }
   .public-mobile-dock > a span,.public-mobile-dock > button span { font-size:.61rem; }
 }
+@media(max-width:880px) { .public-mobile-dock { right:72px; left:12px; } }
 @media(prefers-reduced-motion:reduce) { .public-mobile-dock > a,.public-mobile-dock > button,.public-mobile-more-sheet { animation:none; transition:none; } }

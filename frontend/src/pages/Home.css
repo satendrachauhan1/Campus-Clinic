@@ -548,6 +548,7 @@
   .home-doctors-section .doctors-card-grid { grid-template-columns: 1fr; }
   .directory-book-link { min-height: 44px; }
 }
+@media(max-width:880px) { .clinic-home-footer > span { display:none; } }
 
 @media (max-width: 600px) {
   .home-nav-inner { padding: 0 1rem; }
