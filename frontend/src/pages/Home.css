@@ -550,6 +550,36 @@
 }
 @media(max-width:880px) { .clinic-home-footer > span { display:none; } }
 
+/* Compact clinician list cards on phones: keep the portrait whole and align every detail. */
+.doctor-mobile-status { display:none; }
+@media(max-width:680px) {
+  .doctors-page .doctor-directory-row { display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; border-radius:20px; }
+  .doctors-page .doctor-directory-row > .directory-doctor-cover { display:none; }
+  .doctors-page .doctor-directory-row-content { display:grid; grid-column:1; grid-row:1; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:14px; width:100%; min-width:0; padding:16px; }
+  .doctors-page .doctor-directory-row-content > .doctor-directory-profile,
+  .doctors-page .doctor-directory-row-content > .doctor-directory-facts,
+  .doctors-page .doctor-directory-row-content > .directory-book-link { grid-column:1; grid-row:auto; min-width:0; }
+  .doctors-page .doctor-directory-profile { display:grid; grid-template-columns:72px minmax(0,1fr); grid-template-rows:auto auto; align-items:center; gap:3px 12px; min-height:76px; overflow:visible; }
+  .doctors-page .doctor-directory-profile .directory-doctor-photo { position:static; display:block; grid-column:1; grid-row:1 / span 2; flex:0 0 72px; width:72px; height:72px; min-width:72px; min-height:72px; aspect-ratio:1; margin:0; border:3px solid #fff; border-radius:50%; object-fit:cover; object-position:center 18%; }
+  .doctors-page .doctor-directory-name { grid-column:2; grid-row:1; min-width:0; }
+  .doctors-page .doctor-directory-name h3 { font-size:1.02rem; line-height:1.25; overflow-wrap:anywhere; }
+  .doctors-page .doctor-directory-name p { margin-top:3px; font-size:.8rem; line-height:1.4; overflow-wrap:anywhere; }
+  .doctor-mobile-status { display:inline-flex; grid-column:2; grid-row:2; align-items:center; gap:6px; color:#19754f; font-size:.72rem; font-weight:700; }
+  .doctor-mobile-status i { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#22b66e; }
+  .doctor-mobile-status.is-full { color:#9a5a18; }
+  .doctor-mobile-status.is-full i { background:#e19a37; }
+  .doctors-page .doctor-directory-facts { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:11px; width:100%; }
+  .doctors-page .doctor-directory-facts > .directory-doctor-location,
+  .doctors-page .doctor-directory-facts > .directory-doctor-room,
+  .doctors-page .doctor-directory-facts > .directory-doctor-availability { grid-column:1; grid-row:auto; justify-self:stretch; align-self:stretch; width:100%; min-width:0; margin:0; }
+  .doctors-page .doctor-directory-facts > .directory-doctor-location { align-items:flex-start; }
+  .doctors-page .doctor-directory-facts > .directory-doctor-room { display:flex; align-items:center; gap:7px; }
+  .doctors-page .doctor-directory-facts > .directory-doctor-availability { display:grid; gap:7px; }
+  .doctors-page .doctor-directory-facts .directory-day-list,
+  .doctors-page .doctor-directory-facts .directory-slot-list { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:6px; }
+  .doctors-page .doctor-directory-row .directory-book-link { grid-column:1; grid-row:auto; width:100%; min-height:48px; margin:0; }
+}
+
 @media (max-width: 600px) {
   .home-nav-inner { padding: 0 1rem; }
   .home-brand { gap: .45rem; font-size: 1rem; white-space: nowrap; }
