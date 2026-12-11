@@ -6,6 +6,8 @@ import FeedbackDialog from '../../components/FeedbackDialog';
 import FormDisclosure from '../../components/FormDisclosure';
 import { getStaffDisplayName } from '../../utils/staffTitle';
 import formatInstructionDateTime from '../../utils/formatInstructionDateTime';
+import DoctorDatePicker from '../../components/DoctorDatePicker';
+import { findNextAvailableDate, getDoctorSlotsForDate } from '../../utils/doctorSchedule';
 
 export default function History() {
   const location = useLocation();
@@ -19,7 +21,7 @@ export default function History() {
   const [dialog, setDialog] = useState({ open: false, type: 'success', title: '', message: '' });
   const [bookingEmailNotice, setBookingEmailNotice] = useState('');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const upcomingAppointmentsCount = appointments.filter((appointment) => ['Pending', 'Approved'].includes(appointment.status) && appointment.appointmentDate >= todayStr).length;
   const completedAppointmentsCount = appointments.filter((appointment) => appointment.status === 'Completed').length;
 
@@ -27,7 +29,7 @@ export default function History() {
     try {
       const { data } = await axiosInstance.get('/appointments/my');
       setAppointments(data.appointments);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       const checkedIn = data.appointments.filter((apt) => apt.checkedInAt && apt.appointmentDate === today && ['Pending', 'Approved'].includes(apt.status));
       const queuePairs = await Promise.all(checkedIn.map(async (apt) => { try { const result = await axiosInstance.get(`/appointments/${apt._id}/queue`); return [apt._id, result.data.queue]; } catch { return [apt._id, null]; } }));
       setQueueByAppointment(Object.fromEntries(queuePairs.filter(([, value]) => value)));
@@ -230,9 +232,13 @@ export default function History() {
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
                         <button
                           onClick={() => {
-                            setRescheduleId(rescheduleId === apt._id ? null : apt._id);
-                            setNewDate(apt.appointmentDate);
-                            setNewSlot(apt.timeSlot);
+                            if (rescheduleId === apt._id) { setRescheduleId(null); return; }
+                            const startDate = apt.appointmentDate >= todayStr ? apt.appointmentDate : todayStr;
+                            const firstDate = findNextAvailableDate(startDate, apt.doctor) || startDate;
+                            const firstSlot = getDoctorSlotsForDate(apt.doctor, firstDate)[0] || '';
+                            setRescheduleId(apt._id);
+                            setNewDate(firstDate);
+                            setNewSlot(firstSlot);
                           }}
                           className="btn btn-outline"
                           style={{ padding: '0.4rem 0.75rem', fontSize: '0.82rem' }}
@@ -256,25 +262,20 @@ export default function History() {
                     onSubmit={(e) => handleRescheduleSubmit(e, apt._id)}
                     style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}
                   >
-                    <input
-                      type="date"
-                      min={todayStr}
-                      value={newDate}
-                      onChange={(e) => setNewDate(e.target.value)}
-                      required
-                      style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--border)' }}
-                    />
+                    <DoctorDatePicker ariaLabel="Reschedule appointment date" minDate={todayStr} value={newDate} onChange={(date) => { setNewDate(date); setNewSlot(''); }} availableDays={apt.doctor?.availableDays || []} unavailableDates={apt.doctor?.unavailableDates || []}/>
                     <select
                       value={newSlot}
                       onChange={(e) => setNewSlot(e.target.value)}
                       required
+                      disabled={!getDoctorSlotsForDate(apt.doctor, newDate).length}
                       style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--border)' }}
                     >
-                      {(apt.doctor?.timeSlots || []).map((s) => (
+                      {!getDoctorSlotsForDate(apt.doctor, newDate).length && <option value="">No slots scheduled for this day</option>}
+                      {getDoctorSlotsForDate(apt.doctor, newDate).map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
-                    <button type="submit" className="btn btn-primary" style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem' }}>
+                    <button type="submit" disabled={!newSlot} className="btn btn-primary" style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem' }}>
                       Save New Slot
                     </button>
                   </form>

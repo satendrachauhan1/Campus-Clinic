@@ -102,7 +102,10 @@ export default function DoctorDashboard() {
   const availableToday = doctorProfile?.availableDays?.includes(clinicClock.weekday)
     && !doctorProfile.unavailableDates?.includes(todayStr)
     && !(doctorProfile.isPausedToday && (!doctorProfile.pauseDate || doctorProfile.pauseDate === todayStr));
-  const todaySchedule = (doctorProfile?.timeSlots || []).map((timeSlot) => {
+  const todaySlots = doctorProfile?.weeklySchedule?.find((entry) => entry.day === clinicClock.weekday)?.timeSlots
+    || (doctorProfile?.availableDays?.includes(clinicClock.weekday) ? doctorProfile?.timeSlots : [])
+    || [];
+  const todaySchedule = todaySlots.map((timeSlot) => {
     const appointment = todayAppointments.find((item) => item.timeSlot === timeSlot);
     return {
       timeSlot,

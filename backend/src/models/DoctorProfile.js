@@ -91,6 +91,14 @@ const doctorProfileSchema = new mongoose.Schema(
       type: [String],
       default: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     },
+    weeklySchedule: {
+      type: [{
+        _id: false,
+        day: { type: String, enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], required: true },
+        timeSlots: { type: [String], default: [] },
+      }],
+      default: [],
+    },
     unavailableDates: { type: [String], default: [] },
     isPausedToday: { type: Boolean, default: false },
     pauseDate: { type: String, default: null },

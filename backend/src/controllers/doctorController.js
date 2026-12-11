@@ -10,6 +10,7 @@ const { getClinicDate, getClinicTimeZone, isSlotInPast, isValidClinicDate } = re
 const isDoctorPausedForDate = require('../utils/isDoctorPausedForDate');
 const ClinicClosure = require('../models/ClinicClosure');
 const ResourceReservation = require('../models/ResourceReservation');
+const { getSlotsForDay, normalizeWeeklySchedule, weekdayForDate } = require('../utils/doctorSchedule');
 
 const getAllDoctors = async (req, res, next) => {
   try {
@@ -61,8 +62,8 @@ const getPublicAvailability = async (req, res, next) => {
     if (!isValidClinicDate(date) || date < getClinicDate()) {
       res.status(400); throw new Error('Choose a valid date from today onward');
     }
-    const day = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-    const profiles = await DoctorProfile.find({ isActive: true }).select('availableDays timeSlots unavailableDates isPausedToday pauseDate').lean();
+    const day = weekdayForDate(date);
+    const profiles = await DoctorProfile.find({ isActive: true }).select('availableDays timeSlots weeklySchedule unavailableDates isPausedToday pauseDate').lean();
     const eligible = profiles.filter((profile) => profile.availableDays?.includes(day) && !profile.unavailableDates?.includes(date) && !isDoctorPausedForDate(profile, date));
     const booked = eligible.length ? await Appointment.find({ doctor: { $in: eligible.map((profile) => profile._id) }, appointmentDate: date, status: { $nin: ['Cancelled', 'NoShow'] } }).select('doctor timeSlot').lean() : [];
     const bookedByDoctor = new Map();
@@ -77,8 +78,9 @@ const getPublicAvailability = async (req, res, next) => {
       return {
         doctorId: profile._id,
         freeSlots: isWorking
-          ? (profile.timeSlots || []).filter((slot) => !bookedSlots.has(slot) && !isSlotInPast(date, slot))
+          ? getSlotsForDay(profile, day).filter((slot) => !bookedSlots.has(slot) && !isSlotInPast(date, slot))
           : [],
+        timeSlots: isWorking ? getSlotsForDay(profile, day) : [],
       };
     });
     res.set('Cache-Control', 'no-store').json({ success: true, date, availability });
@@ -160,7 +162,7 @@ const toggleDoctorPause = async (req, res, next) => {
 
 const updateDoctorAvailability = async (req, res, next) => {
   try {
-    const { availableDays, timeSlots, roomNumber, unavailableDates } = req.body;
+    const { availableDays, timeSlots, weeklySchedule, roomNumber, unavailableDates } = req.body;
 
     const profile = await DoctorProfile.findOne({ user: req.user._id });
     if (!profile) {
@@ -168,8 +170,15 @@ const updateDoctorAvailability = async (req, res, next) => {
       throw new Error('Doctor profile not found');
     }
 
-    if (availableDays) profile.availableDays = availableDays;
-    if (timeSlots) profile.timeSlots = normalizeTimeSlots(timeSlots);
+    if (weeklySchedule !== undefined) {
+      profile.weeklySchedule = normalizeWeeklySchedule(weeklySchedule, availableDays || [], timeSlots || profile.timeSlots || []);
+      profile.availableDays = profile.weeklySchedule.map((entry) => entry.day);
+      profile.timeSlots = [...new Set(profile.weeklySchedule.flatMap((entry) => entry.timeSlots))].sort((a, b) => a.localeCompare(b));
+    } else {
+      if (availableDays) profile.availableDays = availableDays;
+      if (timeSlots) profile.timeSlots = normalizeTimeSlots(timeSlots);
+      profile.weeklySchedule = normalizeWeeklySchedule([], profile.availableDays, profile.timeSlots);
+    }
     if (roomNumber) profile.roomNumber = roomNumber;
     const addedLeaveDates = unavailableDates
       ? unavailableDates.filter((date) => !profile.unavailableDates.includes(date) && date >= getClinicDate())

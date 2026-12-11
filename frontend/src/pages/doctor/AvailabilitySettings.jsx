@@ -21,8 +21,8 @@ const ONE_HOUR_SLOTS = Array.from({ length: 13 }, (_, index) => {
 });
 
 export default function AvailabilitySettings() {
-  const [availableDays, setAvailableDays] = useState([]);
-  const [timeSlots, setTimeSlots] = useState([]);
+  const [weeklySchedule, setWeeklySchedule] = useState([]);
+  const [selectedDay, setSelectedDay] = useState('Monday');
   const [roomNumber, setRoomNumber] = useState('');
   const [unavailableDates, setUnavailableDates] = useState([]);
   const [newUnavailableDate, setNewUnavailableDate] = useState('');
@@ -35,8 +35,12 @@ export default function AvailabilitySettings() {
     const fetchProfile = async () => {
       try {
         const { data } = await axiosInstance.get('/doctors/me');
-        setAvailableDays(data.profile.availableDays || []);
-        setTimeSlots(data.profile.timeSlots || []);
+        const profile = data.profile;
+        const initialSchedule = Array.isArray(profile.weeklySchedule) && profile.weeklySchedule.length
+          ? profile.weeklySchedule
+          : (profile.availableDays || []).map((day) => ({ day, timeSlots: profile.timeSlots || [] }));
+        setWeeklySchedule(initialSchedule);
+        setSelectedDay(initialSchedule[0]?.day || 'Monday');
         setRoomNumber(data.profile.roomNumber || '');
         setUnavailableDates(data.profile.unavailableDates || []);
       } catch (err) {
@@ -48,19 +52,30 @@ export default function AvailabilitySettings() {
     fetchProfile();
   }, []);
 
+  const availableDays = weeklySchedule.map((entry) => entry.day);
+  const activeDaySlots = weeklySchedule.find((entry) => entry.day === selectedDay)?.timeSlots || [];
   const toggleDay = (day) => {
-    setAvailableDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    );
+    setWeeklySchedule((previous) => {
+      if (previous.some((entry) => entry.day === day)) return previous.filter((entry) => entry.day !== day);
+      return [...previous, { day, timeSlots: [] }].sort((a, b) => DAYS_OF_WEEK.indexOf(a.day) - DAYS_OF_WEEK.indexOf(b.day));
+    });
+    if (!availableDays.includes(day)) setSelectedDay(day);
   };
+  const removeDay = (day) => {
+    const remaining = weeklySchedule.filter((entry) => entry.day !== day);
+    setWeeklySchedule(remaining);
+    if (selectedDay === day) setSelectedDay(remaining[0]?.day || 'Monday');
+  };
+
+  const updateDaySlots = (updater) => setWeeklySchedule((previous) => previous.map((entry) => (
+    entry.day === selectedDay ? { ...entry, timeSlots: updater(entry.timeSlots || []) } : entry
+  )));
 
   const addSlot = (range) => {
-    if (range && !timeSlots.includes(range)) setTimeSlots([...timeSlots, range].sort((a, b) => a.localeCompare(b)));
+    if (range && !activeDaySlots.includes(range)) updateDaySlots((slots) => [...slots, range].sort((a, b) => a.localeCompare(b)));
   };
 
-  const handleRemoveSlot = (slotToRemove) => {
-    setTimeSlots(timeSlots.filter((s) => s !== slotToRemove));
-  };
+  const handleRemoveSlot = (slotToRemove) => updateDaySlots((slots) => slots.filter((slot) => slot !== slotToRemove));
 
   const addUnavailableDate = () => { if (newUnavailableDate && !unavailableDates.includes(newUnavailableDate)) setUnavailableDates([...unavailableDates, newUnavailableDate].sort()); setNewUnavailableDate(''); };
 
@@ -71,7 +86,8 @@ export default function AvailabilitySettings() {
     try {
       await axiosInstance.put('/doctors/availability', {
         availableDays,
-        timeSlots,
+        weeklySchedule,
+        timeSlots: [...new Set(weeklySchedule.flatMap((entry) => entry.timeSlots || []))].sort((a, b) => a.localeCompare(b)),
         roomNumber,
         unavailableDates,
       });
@@ -120,41 +136,30 @@ export default function AvailabilitySettings() {
           <h3 style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Calendar size={18} color="#0d9488" /> Available Days
           </h3>
+          <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>Choose your working days, then select each day to set its own appointment times.</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
             {DAYS_OF_WEEK.map((day) => {
               const active = availableDays.includes(day);
-              return (
-                <button
-                  type="button"
-                  key={day}
-                  className={`availability-day-button${active ? ' active' : ''}`}
-                  onClick={() => toggleDay(day)}
-                  style={{
-                    padding: '0.5rem 0.95rem',
-                    borderRadius: '8px',
-                    border: active ? '2px solid var(--primary)' : '1px solid var(--border)',
-                    background: active ? 'var(--primary-light)' : '#ffffff',
-                    color: active ? 'var(--primary-dark)' : 'var(--text-muted)',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {day}
+              return <div key={day} style={{ display: 'inline-flex', alignItems: 'center', border: selectedDay === day ? '2px solid var(--primary)' : active ? '1px solid var(--primary)' : '1px solid var(--border)', borderRadius: 8, background: active ? 'var(--primary-light)' : '#fff' }}>
+                <button type="button" className={`availability-day-button${active ? ' active' : ''}`} onClick={() => active ? setSelectedDay(day) : toggleDay(day)} aria-pressed={selectedDay === day} title={active ? `Edit ${day} appointment slots` : `Add ${day} as a working day`} style={{ padding: '0.5rem 0.8rem', border: 0, borderRadius: 8, background: 'transparent', color: active ? 'var(--primary-dark)' : 'var(--text-muted)', fontWeight: 600, cursor: 'pointer' }}>
+                  {day}{active ? ` · ${weeklySchedule.find((entry) => entry.day === day)?.timeSlots?.length || 0}` : ''}
                 </button>
-              );
+                {active && <button type="button" aria-label={`Remove ${day} from working days`} onClick={() => removeDay(day)} style={{ padding: '0.25rem 0.55rem', border: 0, background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: '1rem' }}>×</button>}
+              </div>;
             })}
           </div>
         </div>
 
         <div className="card">
           <h3 style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Clock size={18} color="#0d9488" /> Choose appointment slots
+            <Clock size={18} color="#0d9488" /> Appointment slots for {selectedDay}
           </h3>
 
-          <select aria-label="Choose appointment slots" value="" onChange={(e) => addSlot(e.target.value)} style={{ width: '100%', maxWidth: 360, marginBottom: '1rem', padding: '0.65rem', borderRadius: 8, border: '1px solid var(--border)' }}><option value="" disabled>Choose appointment slots</option>{ONE_HOUR_SLOTS.map((slot) => <option key={slot} value={slot} disabled={timeSlots.includes(slot)}>{slot}</option>)}</select>
+          {!availableDays.includes(selectedDay) ? <p style={{ color: 'var(--text-muted)' }}>Add {selectedDay} as a working day to configure its appointment times.</p> : <>
+          <select aria-label={`Choose appointment slots for ${selectedDay}`} value="" onChange={(e) => addSlot(e.target.value)} style={{ width: '100%', maxWidth: 360, marginBottom: '1rem', padding: '0.65rem', borderRadius: 8, border: '1px solid var(--border)' }}><option value="" disabled>Choose appointment slots</option>{ONE_HOUR_SLOTS.map((slot) => <option key={slot} value={slot} disabled={activeDaySlots.includes(slot)}>{slot}</option>)}</select>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-            {timeSlots.map((slot) => (
+            {activeDaySlots.map((slot) => (
               <span
                 key={slot}
                 style={{
@@ -177,7 +182,9 @@ export default function AvailabilitySettings() {
                 />
               </span>
             ))}
+            {!activeDaySlots.length && <small className="doctor-edit-empty-note">No slots set for {selectedDay}. Add times above.</small>}
           </div>
+          </>}
         </div>
 
         <button type="submit" disabled={saving} className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>

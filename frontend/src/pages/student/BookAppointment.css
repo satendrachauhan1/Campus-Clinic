@@ -25,6 +25,7 @@
 .booking-progress li.active span { border-color: var(--primary); background: var(--primary); color: #fff; }
 .booking-step-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
 .booking-step-card { min-width: 0; padding: 1.2rem; }
+.booking-step-card:has(.doctor-date-picker-popover) { z-index: 20; }
 .booking-step-clinician { grid-column: 1 / -1; }
 .booking-step-heading { display: flex; align-items: flex-start; gap: .75rem; margin-bottom: 1rem; }
 .booking-step-number { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 12px; background: #e2f7f2; color: var(--primary-dark); font-size: .78rem; font-weight: 800; }
@@ -61,7 +62,18 @@
 .booking-slot { min-height: 40px; padding: .5rem .55rem; border: 1px solid #dce5ec; border-radius: 8px; background: #fff; color: #254158; font: inherit; font-size: .76rem; font-weight: 650; cursor: pointer; transition: all .15s ease; }
 .booking-slot:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); }
 .booking-slot.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
-.booking-slot:disabled { border-color: #e5e9ed; background: #f4f6f8; color: #a3afba; cursor: not-allowed; text-decoration: line-through; }
+.booking-slot:disabled { border-color: #e5e9ed; background: #f4f6f8; color: #a3afba; cursor: not-allowed; text-decoration: none; }
+.booking-slot-time { line-height: 1.1; }
+.booking-slot-time.crossed { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: #8997a2; }
+.booking-slot-status { color: #65798a; font-size: .64rem; line-height: 1.15; font-weight: 650; text-decoration: none; opacity: 1; }
+.booking-slot-legend { grid-column: 1 / -1; margin: .15rem 0 0; color: var(--text-muted); font-size: .72rem; }
+.booking-open-slot-count { margin-left: auto; padding: .28rem .62rem; border: 1px solid #e0e7ec; border-radius: 999px; background: #f3f6f8; color: #65798a !important; font-size: .68rem !important; font-weight: 700; white-space: nowrap; }
+.booking-open-slot-count.has-open-slots { border-color: #b7e5d3; background: #eaf8f1; color: #15724b !important; }
+.booking-slot-empty { display: flex; grid-column: 1 / -1; align-items: flex-start; gap: .75rem; width: 100%; box-sizing: border-box; margin: .2rem 0 0; padding: .95rem 1rem; border: 1px solid #e2e9ee; border-radius: 12px; background: linear-gradient(110deg, #f7fafc, #f3f8fa); text-align: left; }
+.booking-slot-empty-standalone { margin-top: 1rem; }
+.booking-slot-empty-icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #e9f1f6; color: #617b8d; }
+.booking-slot-empty strong { display: block; margin: .08rem 0 .2rem; color: #2d4659; font-size: .86rem; }
+.booking-slot-empty p { margin: 0; color: var(--text-muted); font-size: .75rem; line-height: 1.45; }
 .booking-waitlist-button { padding: .2rem; border: 0; background: transparent; color: var(--primary-dark); font: inherit; font-size: .64rem; font-weight: 700; cursor: pointer; }
 .booking-error-inline, .booking-success-inline { margin-top: .6rem; color: #b42318; font-size: .76rem; line-height: 1.5; }
 .booking-success-inline { color: #166534; }

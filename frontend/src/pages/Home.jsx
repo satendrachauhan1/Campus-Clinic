@@ -31,7 +31,9 @@ import PublicDoctorCard from '../components/PublicDoctorCard';
 import HealthTopics from '../components/HealthTopics';
 import PharmacyStore from '../components/PharmacyStore';
 import PublicHeader from '../components/PublicHeader';
+import DoctorDatePicker from '../components/DoctorDatePicker';
 import { getStaffDisplayName } from '../utils/staffTitle';
+import { findNextAvailableDate, getDatesUnavailableForAllDoctors, getWeekdayAvailability, isDoctorAvailableOnDate } from '../utils/doctorSchedule';
 import useScrollMotion from '../hooks/useScrollMotion';
 import './Home.css';
 
@@ -68,6 +70,17 @@ export default function Home() {
     } finally { setDoctorsLoading(false); }
   };
   useEffect(() => { loadDoctors(); }, []);
+
+  useEffect(() => {
+    if (!doctors.length) return;
+    const dateRules = { availableDays: getWeekdayAvailability(doctors), unavailableDates: getDatesUnavailableForAllDoctors(doctors) };
+    if (isDoctorAvailableOnDate(dateRules, availabilityDate)) return;
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    const todayStr = today.toISOString().slice(0, 10);
+    const nextDate = findNextAvailableDate(availabilityDate >= todayStr ? availabilityDate : todayStr, dateRules);
+    if (nextDate) setAvailabilityDate(nextDate);
+  }, [doctors]);
 
   useEffect(() => {
     let active = true;
@@ -116,6 +129,7 @@ export default function Home() {
   }, [user?._id, user?.role]);
 
   const specialties = [...new Set(doctors.map((doctor) => doctor.specialization).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const homeDateRules = { availableDays: getWeekdayAvailability(doctors), unavailableDates: getDatesUnavailableForAllDoctors(doctors) };
   const visibleDoctors = doctors.filter((doctor) => {
     const searchValue = doctorSearch.trim().toLowerCase();
     const matchesSearch = !searchValue || `${doctor.user?.name || ''} ${doctor.specialization || ''} ${doctor.qualification || ''}`.toLowerCase().includes(searchValue);
@@ -169,7 +183,7 @@ export default function Home() {
         {user?.role === 'student' && <section className="clinic-next-visit"><div className="clinic-next-visit-icon"><CalendarClock size={24}/></div><div><small>YOUR PERSONAL CLINIC SPACE</small><h2>{appointmentLoading ? 'Checking your upcoming visits…' : nextAppointment ? 'Your next visit is coming up' : 'Your clinic portal is ready when you are'}</h2><p>{nextAppointment ? `${getStaffDisplayName(nextAppointment.doctor, 'Clinic clinician')} · ${formatAppointmentDate(nextAppointment.appointmentDate)} · ${nextAppointment.timeSlot}` : 'Book a visit, follow your appointment, and see next steps from your student dashboard.'}</p></div><Link to={nextAppointment ? '/student/history' : '/student/book'}>{nextAppointment ? 'View visit' : 'Book a visit'} <ArrowRight size={15}/></Link></section>}
 
         <section className="home-section home-doctors-section clinic-care-section" aria-labelledby="home-doctors-title"><div className="clinic-section-heading"><span className="clinic-kicker"><Stethoscope size={14}/> MEET THE PEOPLE BEHIND YOUR CARE</span><h2 id="home-doctors-title">Good care starts<br/><span>with the right person.</span></h2><p>Get to know your active campus clinicians and find a time to meet.</p></div>
-          {!doctorsLoading && !doctorsError && doctors.length > 0 && <div className="home-doctor-filters"><label className="home-doctor-search"><Search size={18}/><input type="search" aria-label="Search doctors by name or specialty" placeholder="Search doctor or specialty" value={doctorSearch} onChange={(event) => setDoctorSearch(event.target.value)}/></label><label className="home-specialty-filter">Specialty<select value={specialtyFilter} onChange={(event) => setSpecialtyFilter(event.target.value)} aria-label="Filter by specialty"><option value="all">All specialties</option>{specialties.map((specialty) => <option value={specialty} key={specialty}>{specialty}</option>)}</select></label><label className="home-date-filter"><CalendarDays size={17}/><span>Check openings on</span><input type="date" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} value={availabilityDate} onChange={(event) => setAvailabilityDate(event.target.value)}/></label><span className={`home-availability-status ${availabilityError ? 'has-error' : ''}`} role="status">{availabilityLoading ? 'Checking openings…' : availabilityError ? 'Could not check live openings' : availableDoctorCount === 0 ? 'No doctors have open slots on this date' : `${availableDoctorCount} doctor${availableDoctorCount === 1 ? ' has' : 's have'} open slots on this date`}</span></div>}
+          {!doctorsLoading && !doctorsError && doctors.length > 0 && <div className="home-doctor-filters"><label className="home-doctor-search"><Search size={18}/><input type="search" aria-label="Search doctors by name or specialty" placeholder="Search doctor or specialty" value={doctorSearch} onChange={(event) => setDoctorSearch(event.target.value)}/></label><label className="home-specialty-filter">Specialty<select value={specialtyFilter} onChange={(event) => setSpecialtyFilter(event.target.value)} aria-label="Filter by specialty"><option value="all">All specialties</option>{specialties.map((specialty) => <option value={specialty} key={specialty}>{specialty}</option>)}</select></label><div className="home-date-filter"><CalendarDays size={17}/><span>Check openings on</span><DoctorDatePicker ariaLabel="Check doctor openings date" minDate={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} value={availabilityDate} onChange={setAvailabilityDate} availableDays={homeDateRules.availableDays} unavailableDates={homeDateRules.unavailableDates}/></div><span className={`home-availability-status ${availabilityError ? 'has-error' : ''}`} role="status">{availabilityLoading ? 'Checking openings…' : availabilityError ? 'Could not check live openings' : availableDoctorCount === 0 ? 'No doctors have open slots on this date' : `${availableDoctorCount} doctor${availableDoctorCount === 1 ? ' has' : 's have'} open slots on this date`}</span></div>}
           {doctorsLoading ? <p className="doctor-list-status" role="status">Loading doctors...</p> : doctorsError ? <div className="card doctor-list-status" role="alert"><p>{doctorsError}</p><button type="button" className="btn btn-primary" onClick={loadDoctors} style={{ marginTop: 12 }}>Try again</button></div> : doctors.length ? <><div className="doctors-card-grid">{visibleDoctors.slice(0, 3).map((doctor) => <PublicDoctorCard doctor={{ ...doctor, selectedDate: availabilityDate, selectedDateSlots: availability[doctor._id] || [], availabilityChecked: !availabilityLoading && !availabilityError && Object.prototype.hasOwnProperty.call(availability, doctor._id) }} compact key={doctor._id} />)}</div>{visibleDoctors.length === 0 && <div className="card doctor-list-status"><p>No doctors match those filters.</p><button type="button" className="btn btn-outline" onClick={() => { setDoctorSearch(''); setSpecialtyFilter('all'); }}>Clear filters</button></div>}<div className="home-doctors-action"><Link to="/doctors" className="btn btn-outline">View all clinicians <ArrowRight size={16}/></Link></div></> : <p className="doctor-list-status">Clinic staff profiles will appear here as they are added to the clinic.</p>}
         </section>
 

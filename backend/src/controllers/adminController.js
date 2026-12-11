@@ -2,6 +2,7 @@ const User = require('../models/User');
 const DoctorProfile = require('../models/DoctorProfile');
 const Appointment = require('../models/Appointment');
 const normalizeTimeSlots = require('../utils/normalizeTimeSlots');
+const { normalizeWeeklySchedule } = require('../utils/doctorSchedule');
 const Clinic = require('../models/Clinic');
 const AuditLog = require('../models/AuditLog');
 const writeAuditLog = require('../utils/writeAuditLog');
@@ -308,6 +309,9 @@ const updateDoctor = async (req, res, next) => {
     if (roomNumber !== undefined) doctor.roomNumber = roomNumber;
     if (availableDays !== undefined) doctor.availableDays = availableDays;
     if (timeSlots !== undefined) doctor.timeSlots = normalizeTimeSlots(timeSlots);
+    if (availableDays !== undefined || timeSlots !== undefined) {
+      doctor.weeklySchedule = normalizeWeeklySchedule([], doctor.availableDays, doctor.timeSlots);
+    }
     if (unavailableDates !== undefined) doctor.unavailableDates = unavailableDates;
     if (licenseNumber !== undefined) doctor.licenseNumber = licenseNumber;
     if (experienceYears !== undefined) doctor.experienceYears = experienceYears;

@@ -9,10 +9,10 @@ const { getClinicDate, isSlotInPast, isValidClinicDate } = require('../utils/cli
 const isDoctorPausedForDate = require('../utils/isDoctorPausedForDate');
 const ClinicClosure = require('../models/ClinicClosure');
 const ClinicResource = require('../models/ClinicResource');
-const Clinic = require('../models/Clinic');
 const ClinicSettings = require('../models/ClinicSettings');
 const mongoose = require('mongoose');
 const ResourceReservation = require('../models/ResourceReservation');
+const { scheduleForDate, weekdayForDate } = require('../utils/doctorSchedule');
 
 const SERVICE_DURATIONS = { Consultation: 30, 'Follow-up': 20, Vaccination: 20, 'Wound care': 30, Counseling: 45, 'Walk-in': 30 };
 const slotMinutes = (slot) => {
@@ -26,17 +26,6 @@ const slotMinutes = (slot) => {
   };
   const a = parse(start); const b = parse(end);
   return a === null || b === null ? 60 : Math.max(0, b - a);
-};
-const timeOfDayMinutes = (value) => { const text = String(value || ''); const twentyFour = text.match(/^(\d{2}):(\d{2})$/); if (twentyFour) return Number(twentyFour[1]) * 60 + Number(twentyFour[2]); const match = text.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i); if (!match) return null; let hour = Number(match[1]) % 12; if (match[3].toUpperCase() === 'PM') hour += 12; return hour * 60 + Number(match[2]); };
-const slotWithinClinicHours = (slot, date, hours) => {
-  if (!hours || !Object.keys(hours).length) return true;
-  const day = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }).toLowerCase();
-  const schedule = hours[day];
-  if (!schedule || schedule.closed) return false;
-  const [startText, endText] = String(slot).split(/\s+-\s+/);
-  const start = timeOfDayMinutes(startText); const end = timeOfDayMinutes(endText);
-  const open = timeOfDayMinutes(schedule.open); const close = timeOfDayMinutes(schedule.close);
-  return [start, end, open, close].every((item) => item !== null) && start >= open && end <= close;
 };
 
 const reserveResources = async (resources, appointmentDate, timeSlot, appointmentId) => {
@@ -80,10 +69,10 @@ const validateSlot = (doctor, appointmentDate, timeSlot) => {
   if (isDoctorPausedForDate(doctor, appointmentDate)) {
     return 'This doctor has paused remaining appointment slots for today';
   }
-  const day = new Date(`${appointmentDate}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  const day = weekdayForDate(appointmentDate);
   if (!doctor.availableDays.includes(day)) return 'The doctor is not available on that day';
   if (doctor.unavailableDates?.includes(appointmentDate)) return 'The doctor is unavailable on this date';
-  if (!doctor.timeSlots.includes(timeSlot)) return 'Choose one of the doctor’s listed time slots';
+  if (!scheduleForDate(doctor, appointmentDate).includes(timeSlot)) return 'Choose a time slot listed for this day';
   if (isSlotInPast(appointmentDate, timeSlot)) return 'This time slot has already passed. Choose a future slot.';
   return null;
 };
@@ -91,7 +80,7 @@ const validateSlot = (doctor, appointmentDate, timeSlot) => {
 const joinWaitlist = async (req, res, next) => {
   try {
     const { doctorId, appointmentDate, timeSlot, reason = '' } = req.body;
-    const doctor = await DoctorProfile.findOne({ _id: doctorId, isActive: true }).populate('clinic', 'businessHours');
+    const doctor = await DoctorProfile.findOne({ _id: doctorId, isActive: true });
     if (!doctor || !appointmentDate || !timeSlot) {
       res.status(400); throw new Error('Choose an active doctor, date, and time slot');
     }
@@ -99,7 +88,6 @@ const joinWaitlist = async (req, res, next) => {
     if (slotError) { res.status(400); throw new Error(slotError); }
     const clinicId = doctor.clinic?._id || doctor.clinic || null;
     if (await ClinicClosure.exists({ date: appointmentDate, $or: [{ clinic: null }, { clinic: clinicId }] })) { res.status(409); throw new Error('The clinic is closed on this date.'); }
-    if (doctor.clinic?.businessHours && !slotWithinClinicHours(timeSlot, appointmentDate, doctor.clinic.businessHours)) { res.status(400); throw new Error('The selected time is outside this clinic’s opening hours.'); }
     const booked = await Appointment.exists({ doctor: doctorId, appointmentDate, timeSlot, status: { $nin: ['Cancelled', 'NoShow'] } });
     if (!booked) { res.status(409); throw new Error('That slot is open now. Book it directly.'); }
     const entry = await Waitlist.findOneAndUpdate(
@@ -167,15 +155,15 @@ const getBookedSlots = async (req, res, next) => {
       throw new Error('Choose a valid date from today onward');
     }
 
-    const doctor = await DoctorProfile.findOne({ _id: doctorId, isActive: true }).select('timeSlots isPausedToday pauseDate clinic roomNumber');
+    const doctor = await DoctorProfile.findOne({ _id: doctorId, isActive: true }).select('availableDays timeSlots weeklySchedule isPausedToday pauseDate clinic roomNumber');
     if (!doctor) {
       res.status(404);
       throw new Error('Selected doctor is not available');
     }
 
     const closure = await ClinicClosure.findOne({ date, $or: [{ clinic: null }, { clinic: doctor.clinic || null }] }).lean();
-    if (closure) return res.status(200).json({ success: true, bookedSlots: doctor.timeSlots, pastSlots: [], isPausedToday: true, closure: { reason: closure.reason } });
-    const clinic = doctor.clinic ? await Clinic.findById(doctor.clinic).select('businessHours').lean() : null;
+    const daySlots = scheduleForDate(doctor, date);
+    if (closure) return res.status(200).json({ success: true, timeSlots: daySlots, bookedSlots: daySlots, pastSlots: [], unavailableSlots: [], isPausedToday: true, closure: { reason: closure.reason } });
 
     const room = doctor.roomNumber ? await ClinicResource.findOne({ kind: 'Room', name: doctor.roomNumber, isActive: true, clinic: doctor.clinic ? { $in: [doctor.clinic, null] } : null }).select('_id quantity').lean() : null;
     const roomDoctorIds = !room && doctor.roomNumber ? await DoctorProfile.find({ _id: { $ne: doctor._id }, roomNumber: doctor.roomNumber, clinic: doctor.clinic || null, isActive: true }).distinct('_id') : [];
@@ -188,11 +176,12 @@ const getBookedSlots = async (req, res, next) => {
     const roomReservations = room ? await ResourceReservation.find({ resource: room._id, appointmentDate: date }).select('timeSlot').lean() : [];
     const roomBusySlots = room ? [...new Set(roomReservations.filter((item) => roomReservations.filter((entry) => entry.timeSlot === item.timeSlot).length >= room.quantity).map((item) => item.timeSlot))] : [];
     const bookedSlots = [...new Set([...activeAppointments.map((apt) => apt.timeSlot), ...roomBusySlots])];
-    const pastSlots = (doctor.timeSlots || []).filter((slot) => isSlotInPast(date, slot));
-    const unavailableSlots = clinic?.businessHours ? (doctor.timeSlots || []).filter((slot) => !slotWithinClinicHours(slot, date, clinic.businessHours)) : [];
+    const pastSlots = daySlots.filter((slot) => isSlotInPast(date, slot));
+    const unavailableSlots = [];
 
     res.status(200).json({
       success: true,
+      timeSlots: daySlots,
       bookedSlots,
       pastSlots,
       unavailableSlots,
@@ -219,7 +208,7 @@ const bookAppointment = async (req, res, next) => {
       throw new Error('Doctor, date, time slot, and reason are all required');
     }
 
-    const doctorProfile = await DoctorProfile.findById(doctorId).populate('user', 'name email').populate('clinic', 'businessHours');
+    const doctorProfile = await DoctorProfile.findById(doctorId).populate('user', 'name email');
     if (!doctorProfile || !doctorProfile.isActive) {
       res.status(404);
       throw new Error('Selected doctor is not available');
@@ -240,7 +229,6 @@ const bookAppointment = async (req, res, next) => {
     if (closure) { res.status(409); throw new Error(`The clinic is closed on this date: ${closure.reason}`); }
     const slotError = validateSlot(doctorProfile, appointmentDate, timeSlot);
     if (slotError) { res.status(400); throw new Error(slotError); }
-    if (doctorProfile.clinic && !slotWithinClinicHours(timeSlot, appointmentDate, doctorProfile.clinic.businessHours)) { res.status(400); throw new Error('The selected time is outside this clinic’s opening hours.'); }
 
     const duplicateRequest = await Appointment.exists({ student: req.user._id, doctor: doctorId, appointmentDate, timeSlot, status: { $nin: ['Cancelled', 'NoShow'] } });
     if (duplicateRequest) { res.status(409); throw new Error('You already have an appointment request for this doctor and time. Check My Appointments.'); }
@@ -338,7 +326,7 @@ const getMyAppointments = async (req, res, next) => {
     const appointments = await Appointment.find({ student: req.user._id }).select('-accessibilityNeeds -preferredLanguage -medicalDisclosureConsent -followUpDraft')
       .populate({
         path: 'doctor',
-        select: 'title specialization roomNumber timeSlots',
+        select: 'title specialization roomNumber availableDays timeSlots weeklySchedule unavailableDates',
         populate: { path: 'user', select: 'name email' },
       })
       .populate('resourceIds', 'name kind')
@@ -424,9 +412,9 @@ const rescheduleAppointment = async (req, res, next) => {
 
     const appointment = await Appointment.findById(req.params.id).populate({
       path: 'doctor',
-      select: 'title specialization roomNumber availableDays timeSlots unavailableDates clinic',
+      select: 'title specialization roomNumber availableDays timeSlots weeklySchedule unavailableDates clinic',
       populate: { path: 'user', select: 'name' },
-    }).populate('doctor.clinic', 'businessHours');
+    });
 
     if (!appointment) {
       res.status(404);
@@ -447,7 +435,6 @@ const rescheduleAppointment = async (req, res, next) => {
     if (slotError) { res.status(400); throw new Error(slotError); }
     const closure = await ClinicClosure.findOne({ date: appointmentDate, $or: [{ clinic: null }, { clinic: appointment.doctor.clinic?._id || appointment.doctor.clinic || null }] });
     if (closure) { res.status(409); throw new Error(`The clinic is closed on this date: ${closure.reason}`); }
-    if (appointment.doctor.clinic?.businessHours && !slotWithinClinicHours(timeSlot, appointmentDate, appointment.doctor.clinic.businessHours)) { res.status(400); throw new Error('The selected time is outside this clinic’s opening hours.'); }
     if (SERVICE_DURATIONS[appointment.appointmentType] > slotMinutes(timeSlot)) { res.status(400); throw new Error('This appointment type needs a longer time slot.'); }
 
     const releasedSlot = { doctor: appointment.doctor._id, appointmentDate: appointment.appointmentDate, timeSlot: appointment.timeSlot };

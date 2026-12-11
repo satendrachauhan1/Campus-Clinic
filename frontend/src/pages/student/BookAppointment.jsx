@@ -3,17 +3,20 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Stethoscope, Clock, MapPin, Building2, CheckCircle2, CalendarDays } from 'lucide-react';
 import axiosInstance from '../../api/axiosInstance';
 import FormDisclosure from '../../components/FormDisclosure';
+import DoctorDatePicker from '../../components/DoctorDatePicker';
 import { getStaffDisplayName } from '../../utils/staffTitle';
+import { weekdayForDate } from '../../utils/doctorSchedule';
 import './BookAppointment.css';
 
-const weekdayForDate = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
 const localDateString = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const displayDate = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 export default function BookAppointment() {
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [appointmentDate, setAppointmentDate] = useState(() => localDateString(new Date()));
   const [bookedSlots, setBookedSlots] = useState([]);
+  const [dateTimeSlots, setDateTimeSlots] = useState([]);
   const [pastSlots, setPastSlots] = useState([]);
   const [unavailableSlots, setUnavailableSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState('');
@@ -51,6 +54,12 @@ export default function BookAppointment() {
     selectedDoctor.isPausedToday &&
     (!selectedDoctor.pauseDate || selectedDoctor.pauseDate === appointmentDate)
   );
+  const openSlots = dateTimeSlots.filter((slot) => (
+    !bookedSlots.includes(slot) && !pastSlots.includes(slot) && !unavailableSlots.includes(slot) && !closureReason
+  ));
+  const emptyAvailabilityTitle = appointmentDate === todayStr
+    ? 'No slots available today'
+    : `No slots available on ${displayDate(appointmentDate)}`;
 
   useEffect(() => {
     if (symptom) setReason(symptom);
@@ -86,6 +95,7 @@ export default function BookAppointment() {
 
     setSelectedSlot('');
     setBookedSlots([]);
+    setDateTimeSlots([]);
     setPastSlots([]);
     setUnavailableSlots([]);
     setSlotAvailabilityError('');
@@ -105,6 +115,7 @@ export default function BookAppointment() {
           const nextBookedSlots = data.bookedSlots || [];
           const nextPastSlots = data.pastSlots || [];
           setBookedSlots(nextBookedSlots);
+          setDateTimeSlots(data.timeSlots || []);
           setPastSlots(nextPastSlots);
           setUnavailableSlots(data.unavailableSlots || []);
           setSelectedDoctor((doctor) => doctor?._id === selectedDoctor._id && doctor.isPausedToday !== data.isPausedToday
@@ -233,28 +244,31 @@ export default function BookAppointment() {
                 </div>
                 {selectedDoctor && <div className="booking-selected-clinician"><CheckCircle2 size={16}/><span>{getStaffDisplayName(selectedDoctor)} · {selectedDoctor.clinic?.name || 'Main clinic'}</span></div>}
                 <label className="booking-field-label" htmlFor="appointment-date">Appointment date</label>
-                <input id="appointment-date" className="booking-control booking-date" type="date" min={todayStr} value={appointmentDate} onChange={(event) => setAppointmentDate(event.target.value)} required/>
+                <DoctorDatePicker id="appointment-date" ariaLabel="Appointment date" minDate={todayStr} value={appointmentDate} onChange={setAppointmentDate} availableDays={selectedDoctor?.availableDays || []} unavailableDates={selectedDoctor?.unavailableDates || []}/>
 
-                {doctorPausedToday ? (
-                  <p className="booking-alert compact" role="status">{getStaffDisplayName(selectedDoctor, 'This clinician')} has paused remaining slots for today. Choose another date or clinician.</p>
-                ) : doctorUnavailableOnDate ? (
-                  <p className="booking-alert compact" role="status">{getStaffDisplayName(selectedDoctor, 'This clinician')} is not available on this date.</p>
+                {doctorPausedToday || doctorUnavailableOnDate ? (
+                  <div className="booking-slot-empty booking-slot-empty-standalone" role="status" aria-live="polite"><span className="booking-slot-empty-icon"><Clock size={19}/></span><div><strong>{doctorUnavailableOnDate ? `${getStaffDisplayName(selectedDoctor, 'This clinician')} is not available on ${weekdayForDate(appointmentDate)}.` : emptyAvailabilityTitle}</strong><p>{doctorUnavailableOnDate ? 'Please choose another available date.' : 'The clinician has paused the remaining appointments for today.'}</p></div></div>
                 ) : (
                   <div className="booking-availability">
-                    <div className="booking-availability-heading"><Clock size={16}/><strong>Available times</strong><span>{selectedDoctor?.availableDays?.join(', ')}</span></div>
+                    <div className="booking-availability-heading"><Clock size={16}/><strong>Available times</strong>{loadingSlots ? <span>Checking…</span> : <span className={`booking-open-slot-count${openSlots.length ? ' has-open-slots' : ''}`}>{openSlots.length} {openSlots.length === 1 ? 'slot' : 'slots'} available</span>}</div>
                     {loadingSlots ? <p className="booking-empty-inline" role="status">Checking live availability…</p> : slotAvailabilityError ? (
                       <p role="alert" className="booking-error-inline">{slotAvailabilityError} <button type="button" className="btn btn-outline" onClick={() => setSlotRefreshKey((key) => key + 1)}>Try again</button></p>
                     ) : (
                       <div className="booking-slot-grid">
-                        {selectedDoctor?.timeSlots?.filter((slot) => !pastSlots.includes(slot) && !unavailableSlots.includes(slot)).map((slot) => {
+                        {dateTimeSlots.map((slot) => {
                           const isBooked = bookedSlots.includes(slot);
+                          const isPast = pastSlots.includes(slot);
+                          const isOutsideHours = unavailableSlots.includes(slot);
                           const isChosen = selectedSlot === slot;
-                          return <div className="booking-slot-option" key={slot}>
-                            <button type="button" className={`booking-slot ${isChosen ? 'selected' : ''}`} disabled={isBooked} onClick={() => setSelectedSlot(slot)} aria-pressed={isChosen}>{slot}</button>
+                          const isUnavailable = isBooked || isPast || isOutsideHours;
+                          const status = closureReason ? 'Clinic closed' : isBooked ? 'Booked' : isPast ? 'Past' : isOutsideHours ? 'Outside clinic hours' : 'Available';
+                          return <div className={`booking-slot-option${isUnavailable ? ' unavailable' : ''}`} key={slot}>
+                            <button type="button" className={`booking-slot ${isChosen ? 'selected' : ''}`} disabled={isUnavailable} onClick={() => setSelectedSlot(slot)} aria-pressed={isChosen} aria-label={`${slot}: ${status}`} title={status}><span className={`booking-slot-time${isUnavailable ? ' crossed' : ''}`}>{slot}</span>{isUnavailable && !isPast && <span className="booking-slot-status">{status}</span>}</button>
                             {isBooked && !closureReason && <button type="button" className="booking-waitlist-button" onClick={() => joinWaitlist(slot)}>Join waitlist</button>}
                           </div>;
                         })}
-                        {!selectedDoctor?.timeSlots?.some((slot) => !pastSlots.includes(slot) && !unavailableSlots.includes(slot)) && <p className="booking-empty-inline" role="status">No upcoming times remain for this date.</p>}
+                        {!openSlots.length && <div className="booking-slot-empty" role="status" aria-live="polite"><span className="booking-slot-empty-icon"><Clock size={19}/></span><div><strong>{emptyAvailabilityTitle}</strong><p>{doctorPausedToday ? 'The clinician has paused the remaining appointments for today.' : closureReason || (dateTimeSlots.length ? 'All listed appointment times have passed or are already unavailable.' : 'This clinician has no appointment times scheduled for this day.')}</p></div></div>}
+                        {dateTimeSlots.some((slot) => bookedSlots.includes(slot) || pastSlots.includes(slot) || unavailableSlots.includes(slot)) && <p className="booking-slot-legend">Crossed-out times are already booked or have passed.</p>}
                       </div>
                     )}
                     {waitlistMessage && <p className="booking-success-inline" role="status">{waitlistMessage}</p>}

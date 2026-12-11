@@ -1,0 +1,22 @@
+.doctor-date-picker { position: relative; width: 100%; max-width: 230px; z-index: 4; }
+.doctor-date-picker-trigger { display: flex; width: 100%; min-height: 48px; align-items: center; gap: .65rem; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, #fff); color: var(--text-main, #20384b); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease; }
+.doctor-date-picker-trigger:hover,.doctor-date-picker-trigger[aria-expanded="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,148,136,.1); }
+.doctor-date-picker-trigger > svg:first-child { flex: 0 0 auto; color: var(--primary-dark, #087f78); }
+.doctor-date-picker-trigger-arrow { margin-left: auto; color: var(--text-muted); transform: rotate(90deg); }
+.doctor-date-picker-popover { position: absolute; top: calc(100% + 9px); left: 0; width: min(310px, calc(100vw - 40px)); padding: .85rem; border: 1px solid var(--border); border-radius: 16px; background: var(--surface, #fff); box-shadow: 0 18px 48px rgba(25,48,69,.2); z-index: 30; animation: doctor-calendar-in .16s ease-out both; }
+.doctor-date-picker-popover.above { top: auto; bottom: calc(100% + 9px); }
+.doctor-date-picker-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: .65rem; color: var(--text-main, #20384b); }
+.doctor-date-picker-month strong { font-size: .9rem; }
+.doctor-date-picker-month button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-main, #f7fafc); color: var(--text-main, #20384b); cursor: pointer; }
+.doctor-date-picker-month button:hover { border-color: var(--primary); color: var(--primary-dark); }
+.doctor-date-picker-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .22rem; }
+.doctor-date-picker-weekday { display: grid; height: 30px; place-items: center; color: var(--text-muted); font-size: .67rem; font-weight: 700; }
+.doctor-date-picker-blank { height: 36px; }
+.doctor-date-picker-day { display: grid; height: 36px; place-items: center; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-main, #20384b); font: inherit; font-size: .8rem; cursor: pointer; }
+.doctor-date-picker-day:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light, #e9f7f4); color: var(--primary-dark, #087f78); }
+.doctor-date-picker-day.selected { background: var(--primary, #0d9488); color: #fff; font-weight: 750; }
+.doctor-date-picker-day:disabled { border-color: transparent; background: #f3f5f7; color: #b6c0c8; cursor: not-allowed; text-decoration: line-through; text-decoration-color: #c7cfd5; }
+.doctor-date-picker-day:focus-visible,.doctor-date-picker-month button:focus-visible,.doctor-date-picker-trigger:focus-visible { outline: 3px solid rgba(13,148,136,.3); outline-offset: 2px; }
+.doctor-date-picker-hint { margin: .65rem 0 0; padding-top: .6rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .68rem; line-height: 1.4; }
+@keyframes doctor-calendar-in { from { opacity: 0; transform: translateY(-5px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .doctor-date-picker-popover { animation: none; } }
