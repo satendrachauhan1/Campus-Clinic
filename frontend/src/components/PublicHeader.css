@@ -66,3 +66,32 @@
 :root[data-theme="dark"] .public-site-brand-label { border-left-color:#3a5062; color:#c1cfda; }
 @media(max-width:1050px) { .public-site-logo { width:138px; }.public-site-brand-label { font-size:.67rem; padding-left:.5rem; } }
 @media(max-width:500px) { .public-site-logo { width:132px; max-height:40px; }.public-site-brand-label { display:none; } }
+
+/* Keep the public actions visible when the navigation collapses on tablets and phones. */
+@media (max-width: 880px) {
+  .public-site-header { gap: .55rem; }
+  .public-site-brand { flex: 0 1 auto; min-width: 0; }
+  .public-site-menu-toggle { flex: 0 0 40px; margin-left: auto; }
+  .public-header-theme { flex: 0 0 auto; margin: 0; }
+  .public-header-theme button { width: 34px; min-height: 34px; padding-inline: 0; }
+  .public-header-theme button span { display: none; }
+  .public-site-actions { flex: 0 0 auto; gap: .35rem; margin: 0; }
+  .public-site-login { display: inline-flex; min-height: 38px; padding: .45rem .65rem; color: #24445c; font-size: .74rem; white-space: nowrap; }
+  .public-site-cta { min-height: 38px; padding: .45rem .72rem; font-size: .72rem; white-space: nowrap; }
+}
+@media (max-width: 500px) {
+  .public-site-header { width: calc(100% - 16px); gap: .25rem; padding: 6px 7px 6px 10px; }
+  .public-site-logo { width: 102px; max-height: 36px; }
+  .public-site-brand-label { display: none; }
+  .public-site-menu-toggle { flex-basis: 36px; width: 36px; height: 36px; }
+  .public-header-theme button { width: 30px; min-height: 32px; }
+  .public-site-actions { gap: .2rem; }
+  .public-site-login { min-height: 35px; padding: .35rem .48rem; font-size: .68rem; }
+  .public-site-cta { min-height: 35px; gap: .25rem; padding: .35rem .48rem; font-size: .66rem; }
+  .public-site-cta svg { width: 13px; }
+}
+@media (max-width: 370px) {
+  .public-site-logo { width: 88px; }
+  .public-site-login { padding-inline: .38rem; }
+  .public-site-cta { padding-inline: .38rem; }
+}
