@@ -10,7 +10,7 @@ const { emailConfigured } = require('./src/utils/sendEmail');
 const PORT = process.env.PORT || 5000;
 
 if (!emailConfigured()) {
-  console.warn('Email notifications are disabled: configure EMAIL_USER and EMAIL_PASS in backend/.env.');
+  console.warn('Email notifications are disabled: set EMAIL_ENABLED=true and configure SMTP_USER and SMTP_PASS in backend/.env.');
 }
 
 connectDB().then(async () => {
