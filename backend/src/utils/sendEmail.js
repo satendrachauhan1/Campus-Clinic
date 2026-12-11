@@ -18,6 +18,18 @@ const emailConfigured = () =>
     process.env.SMTP_PASS?.trim()
   );
 
+const verifyEmailTransport = async () => {
+  if (!emailConfigured()) return false;
+  try {
+    await transporter.verify();
+    console.info('SMTP connection verified.');
+    return true;
+  } catch (error) {
+    console.error('SMTP connection verification failed:', error.code || error.message);
+    return false;
+  }
+};
+
 const sendEmail = async ({ to, subject, html }) => {
   try {
     if (!emailConfigured()) {
@@ -125,6 +137,7 @@ const buildDoctorAppointmentEmail = ({
 module.exports = {
   sendEmail,
   emailConfigured,
+  verifyEmailTransport,
   buildAppointmentEmail,
   buildDoctorAppointmentEmail,
 };
