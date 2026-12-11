@@ -4,6 +4,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import ScrollToTop from './components/ScrollToTop';
 import ThemeSwitch from './components/ThemeSwitch';
 import SupportBubble from './components/SupportBubble';
+import InstallAppPrompt from './components/InstallAppPrompt';
 import ProtectedRoute from './routes/ProtectedRoute';
 import useScrollMotion from './hooks/useScrollMotion';
 
@@ -52,6 +53,7 @@ function GlobalChrome() {
   return <>
     {!hasThemeInHeader && <div className="global-theme-switch"><ThemeSwitch /></div>}
     <SupportBubble />
+    <InstallAppPrompt />
   </>;
 }
 

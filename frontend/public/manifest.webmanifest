@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Campus Clinic Appointments",
+  "short_name": "Campus Clinic",
+  "description": "Book and manage visits with your campus clinic.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f3f8fa",
+  "theme_color": "#0b918c",
+  "categories": ["health", "medical", "education"],
+  "icons": [
+    { "src": "/icons/clinic-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/clinic-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

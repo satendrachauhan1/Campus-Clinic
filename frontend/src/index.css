@@ -1,5 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+html { scroll-behavior:smooth; }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
 :root {
   --primary: #1679ad;
   --primary-dark: #105f8b;
@@ -59,6 +62,51 @@ a {
   font-weight: 700;
   color: var(--text-main);
 }
+
+/* Shared mobile rules for all public, student, doctor and admin modules. */
+@media(max-width:768px) {
+  html,body,#root { max-width:100%; }
+  body { overflow-x:hidden; }
+  #root,.dashboard-wrapper,.main-area,.page-content,main { min-width:0; }
+  img,video,canvas,svg { max-width:100%; }
+  .card { min-width:0; padding:clamp(.9rem,4vw,1.25rem); border-radius:17px; }
+  .page-header { display:grid; gap:.5rem; margin-bottom:1rem; }
+  .page-header h1 { font-size:clamp(1.35rem,6vw,1.85rem); line-height:1.18; overflow-wrap:anywhere; }
+  button,.btn,[role="button"],input[type="submit"] { min-height:42px; touch-action:manipulation; }
+  input,select,textarea { max-width:100%; font-size:16px !important; }
+  input[type="date"],input[type="time"],input[type="datetime-local"] { min-height:46px; }
+  table { display:block; width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+  th,td { max-width:260px; }
+  .notification-popover { position:fixed; top:calc(112px + env(safe-area-inset-top,0px)); right:10px; left:10px; width:auto; max-width:none; max-height:calc(100dvh - 150px); overflow:auto; }
+  .feedback-dialog,.pharmacy-details-dialog { max-width:calc(100vw - 20px); max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px)); overflow:auto; overscroll-behavior:contain; }
+  .page-content [style*="grid-template-columns"] { min-width:0; }
+  .page-content pre,.page-content code { max-width:100%; overflow:auto; }
+}
+
+@media(max-width:540px) {
+  .page-content .btn,.page-content button.btn { min-height:44px; }
+  .page-content .form-row,.page-content .form-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .page-content .action-row { align-items:stretch; flex-direction:column; }
+  .page-content .action-row > * { width:100%; }
+  .page-content .modal-actions,.feedback-dialog .modal-actions { flex-direction:column-reverse; }
+  .page-content .modal-actions > button,.feedback-dialog .modal-actions > button { width:100%; }
+  .pharmacy-details-dialog { position:fixed; right:0; bottom:0; left:0; width:100%; max-width:none; max-height:calc(92dvh + env(safe-area-inset-bottom,0px)); border-radius:24px 24px 0 0; padding-bottom:env(safe-area-inset-bottom,0px); }
+}
+
+@media(max-width:768px) {
+  .global-scroll-motion > * { animation:mobile-route-enter .2s ease-out both; }
+  .dashboard-wrapper .page-content > * { animation:mobile-route-enter .2s ease-out both; }
+  .feedback-backdrop { align-items:end; padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px)); }
+  .feedback-dialog { width:100%; max-height:calc(92dvh - env(safe-area-inset-top,0px)); overflow:auto; padding:1.25rem; border-radius:22px 22px 18px 18px; }
+  .portal-dialog { width:100%; }
+  .portal-dialog .portal-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .portal-dialog-actions { justify-content:stretch; }
+  .portal-dialog-actions > button { flex:1; }
+}
+@keyframes mobile-route-enter { from { opacity:.6; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .global-scroll-motion > *,.dashboard-wrapper .page-content > * { animation:none; } }
+
+:focus-visible { outline:3px solid color-mix(in srgb,var(--secondary) 60%,white); outline-offset:2px; }
 
 .page-header p {
   color: var(--text-muted);
