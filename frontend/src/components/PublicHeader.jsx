@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Home as HomeIcon, Info, Menu, Pill, Phone, ShieldCheck, Stethoscope, UserRound, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ThemeSwitch from './ThemeSwitch';
@@ -115,7 +116,7 @@ export default function PublicHeader() {
         <Link to="/register" className="public-site-cta"><span className="public-register-desktop">Register here</span><span className="public-register-mobile">Register</span><ArrowRight size={15}/></Link>
       </div>
     </header>
-    <nav className="public-mobile-dock" aria-label="Main navigation">
+    {typeof document !== 'undefined' && createPortal(<nav className="public-mobile-dock" aria-label="Main navigation">
       {[
         { to: '/', label: 'Home', Icon: HomeIcon },
         { to: '/doctors', label: 'Doctors', Icon: Stethoscope },
@@ -128,7 +129,8 @@ export default function PublicHeader() {
           <Icon size={19} aria-hidden="true"/><span>{label}</span>
         </Link>;
       })}
-    </nav>    {portalOpen && <ModalPortal><div className="feedback-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPortalOpen(false); }}><section className="feedback-dialog portal-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-prompt-title"><h2 id="portal-prompt-title">Choose your portal</h2><p>Select your account type to continue to sign in.</p><div className="portal-card-grid">{PORTALS.map(({ id, label, Icon, detail }) => <button key={id} type="button" autoFocus={id === selectedPortal} aria-pressed={selectedPortal === id} className={`portal-choice-card ${selectedPortal === id ? 'selected' : ''}`} onClick={() => setSelectedPortal(id)}><span className="portal-choice-icon"><Icon size={25}/></span><strong>{label}</strong><small>{detail}</small></button>)}</div><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" onClick={() => setPortalOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => navigate(`/login?portal=${selectedPortal}`)}>Continue</button></div></section></div></ModalPortal>}
+    </nav>, document.body)}
+    {portalOpen && <ModalPortal><div className="feedback-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPortalOpen(false); }}><section className="feedback-dialog portal-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-prompt-title"><h2 id="portal-prompt-title">Choose your portal</h2><p>Select your account type to continue to sign in.</p><div className="portal-card-grid">{PORTALS.map(({ id, label, Icon, detail }) => <button key={id} type="button" autoFocus={id === selectedPortal} aria-pressed={selectedPortal === id} className={`portal-choice-card ${selectedPortal === id ? 'selected' : ''}`} onClick={() => setSelectedPortal(id)}><span className="portal-choice-icon"><Icon size={25}/></span><strong>{label}</strong><small>{detail}</small></button>)}</div><div className="portal-dialog-actions"><button type="button" className="btn btn-outline" onClick={() => setPortalOpen(false)}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => navigate(`/login?portal=${selectedPortal}`)}>Continue</button></div></section></div></ModalPortal>}
     </>
   );
 }
