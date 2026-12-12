@@ -157,6 +157,10 @@ export default function DashboardLayout({ role = 'student' }) {
               <Bell size={19} />{unreadNotificationCount > 0 && <span className="notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
             </button>
             <span className="role-pill">{role}</span>
+            <button type="button" className="topbar-logout" onClick={handleLogout} aria-label="Log out" title="Log out">
+              <LogOut size={17} aria-hidden="true" />
+              <span>Logout</span>
+            </button>
             {notificationsOpen && (
               <section className="notification-popover">
                 <h3>Notifications</h3>
@@ -237,10 +241,6 @@ export default function DashboardLayout({ role = 'student' }) {
                     </Link>
                   );
                 })}
-                <button type="button" onClick={() => { setMobileMoreOpen(false); handleLogout(); }}>
-                  <LogOut size={17} aria-hidden="true" />
-                  <span>Logout</span>
-                </button>
               </div>
             )}
           </>
