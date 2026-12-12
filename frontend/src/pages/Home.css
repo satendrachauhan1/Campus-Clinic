@@ -1494,3 +1494,152 @@
   .clinic-care-section .directory-doctor-content { grid-template-columns: 88px minmax(0, 1fr); }
   .clinic-care-section .directory-doctor-photo { width: 80px; height: 80px; }
 }
+
+/* Mobile care-team polish: keep filters inside the viewport and prevent the
+   compact profile photo's desktop overlap from clipping the clinician image. */
+@media (max-width: 600px) {
+  .clinic-care-section .home-doctor-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin: 18px 0 16px;
+    padding: 12px;
+    border: 1px solid #dce9ec;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fff, #f8fcfb);
+    box-shadow: 0 10px 28px rgba(24, 59, 72, .07);
+  }
+  .clinic-care-section .home-doctor-search,
+  .clinic-care-section .home-specialty-filter {
+    min-height: 52px;
+    padding: 0 13px;
+    border-color: #e1ebef;
+    border-radius: 14px;
+    background: #fff;
+    font-size: .88rem;
+  }
+  .clinic-care-section .home-doctor-search input { min-width: 0; font-size: .88rem; }
+  .clinic-care-section .home-specialty-filter select { width: min(64%, 220px); min-height: 42px; font-size: .88rem; }
+  .clinic-care-section .home-date-filter {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 3px 9px;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px 12px;
+    border-color: #dce9ec;
+    border-radius: 15px;
+    background: #fff;
+    white-space: normal;
+  }
+  .clinic-care-section .home-date-filter > svg { grid-column: 1; grid-row: 1; align-self: center; }
+  .clinic-care-section .home-date-filter-copy { grid-column: 2; grid-row: 1; display: grid; gap: 2px; min-width: 0; }
+  .clinic-care-section .home-date-filter-copy > span { color: #24465a; font-size: .78rem; font-weight: 750; }
+  .clinic-care-section .home-date-filter-copy > small { color: #8193a0; font-size: .66rem; }
+  .clinic-care-section .home-date-filter .doctor-date-picker { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; margin-top: 5px; }
+  .clinic-care-section .home-date-filter .doctor-date-picker-trigger { min-height: 46px; justify-content: flex-start; border-color: #e2ecef; border-radius: 12px; font-size: .82rem; }
+  .clinic-care-section .home-date-filter .doctor-date-picker-trigger-arrow { margin-left: auto; }
+  .clinic-care-section .home-availability-status {
+    grid-column: 1;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    border-radius: 13px;
+    font-size: .76rem;
+    line-height: 1.35;
+  }
+  .clinic-care-section .directory-doctor-card {
+    min-width: 0;
+    border: 1px solid #dfeaec;
+    border-radius: 20px;
+    background: linear-gradient(150deg, #fff, #fbfefd);
+    box-shadow: 0 9px 24px rgba(25, 60, 75, .075);
+  }
+  .clinic-care-section .directory-doctor-content {
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 13px;
+    padding: 15px;
+  }
+  .clinic-care-section .directory-doctor-photo {
+    grid-column: 1;
+    grid-row: 1;
+    width: 82px;
+    height: 94px;
+    margin: 0;
+    border: 2px solid #e2f3ef;
+    border-radius: 15px;
+    object-fit: cover;
+    object-position: center 16%;
+    box-shadow: 0 4px 12px rgba(23, 67, 74, .12);
+  }
+  .clinic-care-section .directory-doctor-heading { grid-column: 2; grid-row: 1; min-width: 0; align-self: center; }
+  .clinic-care-section .directory-doctor-heading h3 { margin: 0 0 5px; color: #17384c; font-size: .98rem; }
+  .clinic-care-section .directory-doctor-heading p { margin-top: 3px; color: #557184; font-size: .75rem; }
+  .clinic-care-section .directory-doctor-location,
+  .clinic-care-section .directory-doctor-room {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 9px 10px;
+    border: 1px solid #edf2f3;
+    border-radius: 12px;
+    background: #f8fbfb;
+    color: #5d7482;
+    font-size: .76rem;
+    line-height: 1.4;
+  }
+  .clinic-care-section .directory-doctor-location { align-items: flex-start; }
+  .clinic-care-section .directory-doctor-location svg,
+  .clinic-care-section .directory-doctor-room svg { flex: 0 0 auto; margin-top: 1px; color: #168b91; }
+  .clinic-care-section .directory-doctor-availability {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #e5efef;
+    border-radius: 13px;
+    background: #f4faf8;
+  }
+  .clinic-care-section .directory-section-label { margin-bottom: 6px; color: #345368; font-size: .68rem; }
+  .clinic-care-section .directory-day-list,
+  .clinic-care-section .directory-slot-list { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; }
+  .clinic-care-section .directory-day-list span,
+  .clinic-care-section .directory-slot-list span,
+  .clinic-care-section .directory-slot-list small { padding: 5px 8px; border-radius: 9px; font-size: .68rem; }
+  .clinic-care-section .directory-book-link { grid-column: 1 / -1; min-height: 48px; margin: 0; border-radius: 13px; font-size: .85rem; }
+}
+
+@media (max-width: 380px) {
+  .clinic-care-section .home-doctor-filters { padding: 10px; }
+  .clinic-care-section .directory-doctor-content { grid-template-columns: 72px minmax(0, 1fr); gap: 9px 10px; padding: 12px; }
+  .clinic-care-section .directory-doctor-photo { width: 72px; height: 86px; }
+  .clinic-care-section .directory-doctor-heading h3 { font-size: .91rem; }
+  .clinic-care-section .directory-book-link { font-size: .78rem; }
+}
+
+:root[data-theme="dark"] .clinic-care-section .home-doctor-filters,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-card {
+  border-color: #314759;
+  background: linear-gradient(150deg, #1a2a39, #172635);
+}
+:root[data-theme="dark"] .clinic-care-section .home-doctor-search,
+:root[data-theme="dark"] .clinic-care-section .home-specialty-filter,
+:root[data-theme="dark"] .clinic-care-section .home-date-filter,
+:root[data-theme="dark"] .clinic-care-section .home-date-filter .doctor-date-picker-trigger,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-location,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-room,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-availability {
+  border-color: #344b5d;
+  background: #1d3040;
+  color: #c0d0da;
+}
+:root[data-theme="dark"] .clinic-care-section .home-date-filter-copy > span,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-heading h3,
+:root[data-theme="dark"] .clinic-care-section .directory-section-label { color: #e4edf3; }
+:root[data-theme="dark"] .clinic-care-section .home-date-filter-copy > small,
+:root[data-theme="dark"] .clinic-care-section .directory-doctor-heading p { color: #a9bdc9; }
