@@ -570,6 +570,29 @@
 }
 
 /* Keep portal controls available on every screen size. */
+.dashboard-wrapper .topbar {
+  position: fixed !important;
+  z-index: 120;
+  top: 13px;
+  border-radius: 22px;
+  border-color: rgba(207, 224, 232, .96);
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 12px 34px rgba(28, 63, 83, .1);
+  backdrop-filter: blur(18px);
+}
+.dashboard-wrapper .topbar::before {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--portal-accent) 72%, #53d5c1), var(--portal-accent));
+  content: '';
+}
+.dashboard-wrapper .topbar-context { color: var(--portal-accent); }
+.dashboard-wrapper .topbar-avatar { border-radius: 50%; }
+.dashboard-wrapper .role-pill { letter-spacing: .07em; }
 .dashboard-wrapper .topbar-logout {
   display: inline-flex;
   min-height: 38px;
@@ -613,6 +636,7 @@
     box-shadow: 0 9px 26px rgba(26, 61, 80, .12);
     backdrop-filter: blur(18px);
   }
+  .dashboard-wrapper .topbar::before { top: 14px; bottom: 14px; }
   .dashboard-wrapper .topbar-identity { grid-area: identity; min-height: 34px; margin: 0; gap: 1px; }
   .dashboard-wrapper .topbar-context { color: #718895; font-size: .54rem; letter-spacing: .1em; }
   .dashboard-wrapper .topbar-user-name { gap: 7px; }
