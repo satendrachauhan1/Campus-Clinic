@@ -23,6 +23,7 @@ export default function DoctorAppointments() {
   const [sendSuccess, setSendSuccess] = useState({});
   const [expandedAppointments, setExpandedAppointments] = useState({});
   const [loading, setLoading] = useState(true);
+  const [updatingStatus, setUpdatingStatus] = useState({});
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState({ open: false, type: 'success', title: '', message: '' });
   const notesSaveQueue = useRef(Promise.resolve());
@@ -56,6 +57,8 @@ export default function DoctorAppointments() {
   }, []);
 
   const handleStatusUpdate = async (id, status) => {
+    if (updatingStatus[id]) return;
+    setUpdatingStatus((current) => ({ ...current, [id]: status }));
     try {
       const update = {
         status,
@@ -63,9 +66,17 @@ export default function DoctorAppointments() {
       };
       if (status === 'Completed') update.followUpDraft = followUps[id] || '';
       await axiosInstance.put(`/appointments/${id}/status`, update);
-      await fetchAppointments(false);
+      setAppointments((current) => current.map((appointment) => appointment._id === id
+        ? { ...appointment, status }
+        : appointment));
     } catch (requestError) {
       setDialog({ open: true, type: 'error', title: 'Appointment update failed', message: requestError.response?.data?.message || 'Status update failed.' });
+    } finally {
+      setUpdatingStatus((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
     }
   };
 
@@ -231,15 +242,15 @@ export default function DoctorAppointments() {
                   )}
 
                   <div className="doctor-appointment-status-actions">
-                    {appointment.status === 'Pending' && <button type="button" onClick={() => handleStatusUpdate(appointment._id, 'Approved')} className="btn btn-primary"><CheckCircle size={16}/> Approve</button>}
+                    {appointment.status === 'Pending' && <button type="button" disabled={Boolean(updatingStatus[appointment._id])} onClick={() => handleStatusUpdate(appointment._id, 'Approved')} className="btn btn-primary"><CheckCircle size={16}/> {updatingStatus[appointment._id] === 'Approved' ? 'Approving…' : 'Approve'}</button>}
                     {appointment.status === 'Approved' && (
                       <>
-                        <button type="button" onClick={() => handleStatusUpdate(appointment._id, 'Completed')} className="btn doctor-complete-button"><ClipboardCheck size={16}/> Mark Completed</button>
-                        <button type="button" onClick={() => handleStatusUpdate(appointment._id, 'NoShow')} className="btn btn-outline">Mark no-show</button>
-                        <button type="button" onClick={() => handleStatusUpdate(appointment._id, 'Cancelled')} className="btn btn-outline doctor-cancel-button"><XCircle size={16}/> Cancel</button>
+                        <button type="button" disabled={Boolean(updatingStatus[appointment._id])} onClick={() => handleStatusUpdate(appointment._id, 'Completed')} className="btn doctor-complete-button"><ClipboardCheck size={16}/> {updatingStatus[appointment._id] === 'Completed' ? 'Saving…' : 'Mark Completed'}</button>
+                        <button type="button" disabled={Boolean(updatingStatus[appointment._id])} onClick={() => handleStatusUpdate(appointment._id, 'NoShow')} className="btn btn-outline">{updatingStatus[appointment._id] === 'NoShow' ? 'Saving…' : 'Mark no-show'}</button>
+                        <button type="button" disabled={Boolean(updatingStatus[appointment._id])} onClick={() => handleStatusUpdate(appointment._id, 'Cancelled')} className="btn btn-outline doctor-cancel-button"><XCircle size={16}/> {updatingStatus[appointment._id] === 'Cancelled' ? 'Cancelling…' : 'Cancel'}</button>
                       </>
                     )}
-                    {appointment.status === 'Pending' && <button type="button" onClick={() => handleStatusUpdate(appointment._id, 'Cancelled')} className="btn btn-outline doctor-cancel-button"><XCircle size={16}/> Decline</button>}
+                    {appointment.status === 'Pending' && <button type="button" disabled={Boolean(updatingStatus[appointment._id])} onClick={() => handleStatusUpdate(appointment._id, 'Cancelled')} className="btn btn-outline doctor-cancel-button"><XCircle size={16}/> {updatingStatus[appointment._id] === 'Cancelled' ? 'Declining…' : 'Decline'}</button>}
                   </div>
                   {appointment.status === 'Completed' && !appointment.isWalkIn && (
                     <section className="doctor-instruction-module" aria-label="Invitation and instruction management">

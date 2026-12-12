@@ -643,14 +643,15 @@ const updateAppointmentStatusByDoctor = async (req, res, next) => {
     }
 
     if (statusChanged && fullAppointment?.student?._id) await Notification.create({ user: fullAppointment.student._id, title: `Appointment ${status.toLowerCase()}`, message: `${fullAppointment.doctor.title} ${fullAppointment.doctor.user.name} ${status.toLowerCase()} your appointment on ${fullAppointment.appointmentDate} at ${fullAppointment.timeSlot}.`, link: '/student/history' });
-    if (statusChanged && fullAppointment?.student?.email) {
-      await sendEmail({
+    const statusEmailQueued = Boolean(statusChanged && fullAppointment?.student?.email);
+    if (statusEmailQueued) {
+      const statusEmail = {
         to: fullAppointment.student.email,
         subject: `Appointment ${status} - ${fullAppointment.appointmentDate}`,
         html: buildAppointmentEmail({
           studentName: fullAppointment.student.name,
           doctorTitle: fullAppointment.doctor.title,
-          doctorName: fullAppointment.doctor.user.name,
+          doctorName: fullAppointment.doctor.user?.name || 'your clinician',
           specialization: fullAppointment.doctor.specialization,
           roomNumber: fullAppointment.doctor.roomNumber,
           date: fullAppointment.appointmentDate,
@@ -661,7 +662,11 @@ const updateAppointmentStatusByDoctor = async (req, res, next) => {
             doctorNotes ? `<br/><strong>Doctor Notes:</strong> ${doctorNotes}` : ''
           }`,
         }),
-      });
+      };
+      // Persist and acknowledge the status change immediately. Email providers can
+      // take several seconds; send without holding the doctor's UI request open.
+      void sendEmail(statusEmail);
+      console.info(`Queued appointment ${status.toLowerCase()} email for delivery.`);
     }
     if (shouldSendFollowUpInstructions && fullAppointment?.student?._id) {
       await Notification.create({
@@ -679,6 +684,7 @@ const updateAppointmentStatusByDoctor = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: shouldSendFollowUpInstructions ? 'Follow-up instructions sent to the student' : `Appointment marked as ${status}`,
+      statusEmailQueued,
       appointment,
     });
   } catch (error) {
