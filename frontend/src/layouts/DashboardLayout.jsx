@@ -50,23 +50,24 @@ function getMobileDockItems(role, navItems) {
   if (role === 'student') {
     return [
       { ...navItems.find((item) => item.path === '/student/dashboard'), label: 'Home' },
+      { ...navItems.find((item) => item.path === '/student/history'), label: 'Appointments' },
       { ...navItems.find((item) => item.path === '/student/book'), label: 'Book' },
-      { ...navItems.find((item) => item.path === '/student/history'), label: 'Visits' },
     ].filter((item) => item.path);
   }
 
   if (role === 'doctor') {
     return [
-      navItems.find((item) => item.path === '/doctor/dashboard'),
-      navItems.find((item) => item.path === '/doctor/availability'),
-      navItems.find((item) => item.path === '/doctor/appointments'),
+      { ...navItems.find((item) => item.path === '/doctor/dashboard'), label: 'Queue' },
+      { ...navItems.find((item) => item.path === '/doctor/appointments'), label: 'Patients' },
+      { ...navItems.find((item) => item.path === '/doctor/availability'), label: 'Schedule' },
     ].filter(Boolean);
   }
 
   return [
-    { ...navItems.find((item) => item.path === '/admin/dashboard'), label: 'Overview' },
-    { ...navItems.find((item) => item.path === '/admin/doctors'), label: 'Doctors' },
     { ...navItems.find((item) => item.path === '/admin/appointments'), label: 'Appointments' },
+    { ...navItems.find((item) => item.path === '/admin/dashboard'), label: 'Dashboard' },
+    { ...navItems.find((item) => item.path === '/admin/doctors'), label: 'Staff' },
+    { ...navItems.find((item) => item.path === '/admin/operations'), label: 'Operations' },
   ].filter((item) => item.path);
 }
 
@@ -146,12 +147,20 @@ export default function DashboardLayout({ role = 'student' }) {
 
       <div className="main-area">
         <header className="topbar">
+          <Link className="mobile-portal-identity" to={profileItem?.path || `/${role}/dashboard`} aria-label="Open profile and account settings">
+            <span className="topbar-avatar">{(user?.name || 'C').trim().charAt(0).toUpperCase()}</span>
+            <span className="mobile-portal-copy">
+              <strong>{role === 'student' ? `Hi, ${user?.name || 'there'}` : `${role === 'doctor' && !/^dr\.?\s/i.test(user?.name || '') ? 'Dr. ' : ''}${user?.name || 'Clinic team'}`}</strong>
+              <small>{role === 'student' ? 'Student Portal' : role === 'doctor' ? 'Doctor Portal' : 'Admin Portal'}</small>
+            </span>
+          </Link>
           <div className="topbar-identity">
             <span className="topbar-context">{currentPage}</span>
             <div className="topbar-user-name"><span className="topbar-avatar">{(user?.name || 'C').trim().charAt(0).toUpperCase()}</span><strong>{user?.name || 'Campus Healthcare Portal'}</strong></div>
           </div>
 
           <div className="topbar-actions">
+            <span className="mobile-session-badge"><i aria-hidden="true"/>Signed in</span>
             <ThemeSwitch className="topbar-theme-switch" />
             <button type="button" className="notification-trigger" aria-label={`Notifications, ${unreadNotificationCount} unread`} onClick={() => setNotificationsOpen(!notificationsOpen)}>
               <Bell size={19} />{unreadNotificationCount > 0 && <span className="notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
@@ -179,7 +188,7 @@ export default function DashboardLayout({ role = 'student' }) {
         </main>
       </div>
 
-      {typeof document !== 'undefined' && createPortal(<nav className="mobile-bottom-dock" aria-label={`${role} portal navigation`}>
+      {typeof document !== 'undefined' && createPortal(<nav className={`mobile-bottom-dock ${role}-portal-dock`} aria-label={`${role} portal navigation`}>
         {mobileDockItems.map((item) => {
           const Icon = item.icon;
           const active = isMobileDockItemActive(item.path, location);
