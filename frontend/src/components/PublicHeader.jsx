@@ -99,7 +99,7 @@ export default function PublicHeader() {
     <header className="public-site-header">
       <Link to="/" className="public-site-brand" aria-label="Atria Institute of Technology Campus Clinic home">
         <img className="public-site-logo" src="/images/atria-logo.png" alt="Atria Institute of Technology" />
-        <span className="public-site-brand-copy"><strong className="public-site-brand-label">Campus Clinic</strong>{location.pathname !== '/' && <small className="public-site-brand-tagline">Your Health. Our Campus.</small>}</span>
+        <span className="public-site-brand-copy"><strong className="public-site-brand-label">Campus Clinic</strong></span>
       </Link>
       <button className="public-site-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
       <nav ref={navigationRef} className={`public-site-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
