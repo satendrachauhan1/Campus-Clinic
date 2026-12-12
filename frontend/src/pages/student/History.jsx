@@ -19,7 +19,6 @@ export default function History() {
   const [waitlist, setWaitlist] = useState([]);
   const [queueByAppointment, setQueueByAppointment] = useState({});
   const [dialog, setDialog] = useState({ open: false, type: 'success', title: '', message: '' });
-  const [bookingEmailNotice, setBookingEmailNotice] = useState('');
 
   const todayStr = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const upcomingAppointmentsCount = appointments.filter((appointment) => ['Pending', 'Approved'].includes(appointment.status) && appointment.appointmentDate >= todayStr).length;
@@ -51,23 +50,14 @@ export default function History() {
   useEffect(() => {
     const notifications = location.state?.bookingEmailNotifications;
     if (!notifications) return;
-    if (!notifications.configured) setBookingEmailNotice('Appointment booked. Email notifications are not configured on the clinic server.');
-    else if (!notifications.doctorEmailAvailable) setBookingEmailNotice('Appointment booked. Email notifications are being sent, but the doctor account has no email address.');
-    else setBookingEmailNotice('Appointment booked. Email notifications are being sent in the background.');
+    const message = !notifications.configured
+      ? 'Your appointment was saved, but clinic email delivery is not configured.'
+      : !notifications.doctorEmailAvailable
+        ? 'Your appointment was saved. The doctor profile has no email address, so the clinic team may not receive an email notification.'
+        : 'Your appointment was saved. Email notifications are being sent in the background.';
+    setDialog({ open: true, type: 'success', title: 'Appointment booked', message });
     window.history.replaceState({}, document.title);
   }, [location.state]);
-
-  useEffect(() => {
-    if (!bookingEmailNotice) return undefined;
-    const timer = window.setTimeout(() => setBookingEmailNotice(''), 1000);
-    return () => window.clearTimeout(timer);
-  }, [bookingEmailNotice]);
-
-  const bookingToast = bookingEmailNotice && (
-    <div className="history-booking-toast" role="status" aria-live="polite" aria-atomic="true">
-      {bookingEmailNotice}
-    </div>
-  );
 
   const handleCancel = async (id) => {
     setDialog({ open: true, type: 'confirm', title: 'Cancel appointment?', message: 'Are you sure you want to cancel this appointment?' });
@@ -140,7 +130,7 @@ export default function History() {
   const leaveWaitlist = async (id) => { try { await axiosInstance.delete(`/appointments/waitlist/${id}`); setWaitlist((items) => items.filter((item) => item._id !== id)); setDialog({ open: true, type: 'success', title: 'Waitlist updated', message: 'You have been removed from this waitlist.' }); } catch (err) { setDialog({ open: true, type: 'error', title: 'Could not leave waitlist', message: err.response?.data?.message || 'Please try again.' }); } };
   const exportHistory = () => { const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`; const rows = [['Clinician','Specialty','Date','Time','Status'], ...appointments.map((a) => [getStaffDisplayName(a.doctor), a.doctor?.specialization, a.appointmentDate, a.timeSlot, a.status])]; const url = URL.createObjectURL(new Blob([rows.map((row) => row.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); const link = document.createElement('a'); link.href = url; link.download = 'my-clinic-visit-history.csv'; link.click(); URL.revokeObjectURL(url); };
 
-  if (loading) return <>{bookingToast}<p style={{ color: 'var(--text-muted)' }}>Loading your appointments...</p></>;
+  if (loading) return <><p style={{ color: 'var(--text-muted)' }}>Loading your appointments...</p><FeedbackDialog {...dialog} onClose={() => setDialog((current) => ({ ...current, open: false }))} onConfirm={confirmCancel} confirmLabel="Cancel appointment" /></>;
 
   return (
     <div>
@@ -155,8 +145,6 @@ export default function History() {
           <div><span className="history-stat-icon completed"><CheckCircle2 size={16}/></span><span><strong>{completedAppointmentsCount}</strong><small>Completed</small></span></div>
         </div>
       </div>
-
-      {bookingToast}
 
       <FeedbackDialog {...dialog} onClose={() => setDialog((current) => ({ ...current, open: false }))} onConfirm={confirmCancel} confirmLabel="Cancel appointment" />
 
