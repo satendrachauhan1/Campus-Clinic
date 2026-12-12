@@ -594,7 +594,7 @@
 .dashboard-wrapper .topbar-avatar { border-radius: 50%; }
 .dashboard-wrapper .role-pill { letter-spacing: .07em; }
 .dashboard-wrapper .topbar-logout {
-  display: inline-flex;
+  display: none;
   min-height: 38px;
   align-items: center;
   justify-content: center;
@@ -656,7 +656,7 @@
   .dashboard-wrapper .topbar-theme-switch button span { display: none; }
   .dashboard-wrapper .notification-trigger { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; }
   .dashboard-wrapper .role-pill { padding: 5px 8px; font-size: .6rem; }
-  .dashboard-wrapper .topbar-logout { min-height: 36px; gap: 5px; padding: 0 9px; border-radius: 11px; font-size: .68rem; }
+  .dashboard-wrapper .topbar-logout { display: inline-flex; min-height: 36px; gap: 5px; padding: 0 9px; border-radius: 11px; font-size: .68rem; }
   .dashboard-wrapper .main-area { padding-top: calc(114px + env(safe-area-inset-top, 0px)); }
   .dashboard-wrapper .page-content { padding-top: .7rem; }
 }
